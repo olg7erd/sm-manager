@@ -1,0 +1,86 @@
+slug: 2026-12-02-makbet
+brand: ustna
+status: draft
+working_title: Detektor kontra Makbet
+notes: 'Po czym poznać, że ktoś nie czytał Makbeta: las Birnam idzie (akt V, sc. 4–5), duch Banka na uczcie,
+  Lady Makbet lunatykuje (akt V, sc. 1).'
+source:
+  url: gdrive:1uZ5JItYdLfrBBfr24W_CC8gvh0dWOtNu
+  file: media/2026-12-02-makbet/film-v2.mp4
+  info:
+    duration_s: 31.0
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 103.0
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 26.3
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 13.65
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: Po czym poznać, że ktoś nie czytał Makbeta?
+    description: 'Las idzie, duch siada przy stole, a Lady Makbet myje czyste ręce – kto czytał „Makbeta”,
+      ten wie.
+
+
+      Trzy sceny, które zdradzą każdego, kto zna lekturę tylko ze streszczenia: las Birnam rusza na zamek,
+      bo żołnierze niosą gałęzie (akt V, sc. 4–5); na uczcie duch Banka siada na krześle Makbeta – i widzi
+      go tylko Makbet; a Lady Makbet chodzi we śnie i myje ręce z plamy, której nie ma (akt V, sc. 1).
+
+
+      A Ty po czym poznajesz, że ktoś nie czytał „Makbeta”? Napisz w komentarzu!
+
+
+      #makbet #szekspir #lektury'
+    tags:
+    - makbet
+    - szekspir
+    - lektury
+    - matura
+    - Lady Makbet
+    - las Birnam
+    - literatura
+    - ustna.ai
+  facebook:
+    enabled: true
+    title: Detektor kontra Makbet
+    description: 'Las idzie, duch siada przy stole, a Lady Makbet myje czyste ręce – kto czytał „Makbeta”,
+      ten wie.
+
+
+      #makbet #szekspir #lektury'
+  instagram:
+    enabled: true
+    caption: 'Po czym poznać, że ktoś nie czytał „Makbeta”? 🌲👻
+
+
+      Las idzie na zamek, duch Banka siada na krześle Makbeta, a Lady Makbet myje ręce z plamy, której
+      nie ma.
+
+
+      A Ty po czym poznajesz? Napisz w komentarzu 👇
+
+
+      #makbet #szekspir #lektury #matura #literatura #językpolski #książki #teatr'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Detektor kontra *Makbet*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1409
+    x1: 820
+    y1: 1549
+results: {}
