@@ -52,6 +52,7 @@ do innego kanału/strony niż w configu marki.
    w zaznaczonym miejscu i z udostępnieniem na Facebooka. Story nie publikuję przez API.
 4. Piszę teksty bezpośrednio w `videos/<slug>/video.yaml`: tytuł/opis/tagi YT, tytuł/opis FB,
    caption IG (krótszy, hashtagi). Styl i stopki z `config/channel.yaml`.
+   - Opis FB: zawsze JEDNO zdanie (bez rozpisywania) + hashtagi + obowiązkowy dopisek AI.
 5. `drive push <slug>` — miniatury lądują na Dysku w `RRRR-MM-DD – temat/miniatury/`.
    `preview <slug>` → wysyłam użytkownikowi `videos/<slug>/preview.html` (SendUserFile, render)
    i podaję hash wersji. Czekam.

@@ -18,13 +18,13 @@ source:
     bitrate_mbps: 13.7
     pix_fmt: yuvj420p
 publish_at: null
-thumbnail: thumbnails/v1.jpg
+thumbnail: thumbnails/v3.jpg
 thumbnail_frame_time_s: 4.75
-cover: thumbnails/v1.jpg
+cover: thumbnails/v3.jpg
 platforms:
   youtube:
     enabled: true
-    title: Wylosujesz sam siebie? Idealne losowanie Mikołajek 🎅
+    title: Idealne losowanie Mikołajek
     description: 'Mikołajki bez wadliwego losowania są możliwe.
 
 
@@ -51,15 +51,6 @@ platforms:
     enabled: true
     title: Idealne losowanie Mikołajek
     description: 'Mikołajki bez wadliwego losowania są możliwe.
-
-
-      Przy 20 osobach średnio w 63 losowaniach na 100 ktoś wyciąga kartkę z własnym imieniem – i zabawa
-      zaczyna się od nowa. Wystarczy prosty trik: każdy losuje unikalny numerek i zapisuje go na kartce
-      ze swoim imieniem. Potem jedynka daje prezent dwójce, dwójka trójce i tak dalej, a ostatni – jedynce.
-      Nikt nie trafi na siebie, a każdy dostanie prezent. 🎁
-
-
-      Zapisz i wyślij temu, kto organizuje Mikołajki!
 
 
       #mikołajki #święta #matematyka
