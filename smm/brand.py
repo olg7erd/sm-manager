@@ -312,3 +312,57 @@ def render(template: str, frame: Path, dest: Path, *, hook: str | None = None, t
             break
         q -= 8
     return dest
+
+
+# --- story (IG + FB, półautomat) ------------------------------------------------
+# Strefy bezpieczne story 1080×1920: u góry ~250 px (pasek postępu, nazwa konta), u dołu ~300 px (pole odpowiedzi).
+STORY_TITLE_TOP = 620          # góra etykiety z tytułem
+STICKER_GAP = 90               # odstęp tytuł → miejsce na naklejkę
+STICKER_W, STICKER_H = 560, 140  # miejsce na naklejkę z linkiem „Zobacz film” (wyśrodkowane)
+
+
+def render_story(frame: Path, dest: Path, guide: Path, *, title: str, tag: str = "Nowy film", seed: int = 7,
+                 logo: Path | None = None, focus_x: float = 0.5) -> dict:
+    """Grafika story: „Nowy film” + tytuł, pod tytułem wycentrowane, puste miejsce na naklejkę z linkiem.
+
+    API Instagrama/Facebooka nie dodaje naklejek, więc naklejkę „Zobacz film” użytkownik kładzie
+    w aplikacji. `guide` = ta sama grafika z zaznaczonym miejscem (tylko dla użytkownika, nie publikować).
+    Zwraca prostokąt miejsca na naklejkę (x0, y0, x1, y1).
+    """
+    c = background(frame, focus_x)
+    # lekkie przyciemnienie, żeby biała naklejka i etykiety były czytelne na każdym kadrze
+    c.alpha_composite(Image.new("RGBA", c.size, (0, 0, 0, 70)))
+    box = SHAPE == "box"
+    t_lab = label(parse(title), 84 if box else 74, min_w=880 if box else 760, max_w=1000 if box else 880,
+                  pad_y=30, seed=seed)
+    top, bottom = _paste_center(c, t_lab, top=STORY_TITLE_TOP)
+    tag_lab = label(parse(f"*{tag}*"), 46, pad_x=38, pad_y=16, seed=seed + 1, tag=True)
+    _paste_center(c, tag_lab, bottom=top + 6)
+    y0 = bottom + STICKER_GAP
+    zone = ((W - STICKER_W) // 2, y0, (W + STICKER_W) // 2, y0 + STICKER_H)
+    draw_logo(c, 1560, logo)
+
+    def save(img: Image.Image, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        img.convert("RGB").save(path, "JPEG", quality=92, optimize=True)
+
+    save(c, dest)
+    g = c.copy()
+    d = ImageDraw.Draw(g)
+    x0, y0, x1, y1 = zone
+    yellow = (255, 214, 0, 255)
+    dash = 18
+    for x in range(x0, x1, dash * 2):  # przerywana ramka
+        d.line([(x, y0), (min(x + dash, x1), y0)], fill=yellow, width=5)
+        d.line([(x, y1), (min(x + dash, x1), y1)], fill=yellow, width=5)
+    for y in range(y0, y1, dash * 2):
+        d.line([(x0, y), (x0, min(y + dash, y1))], fill=yellow, width=5)
+        d.line([(x1, y), (x1, min(y + dash, y1))], fill=yellow, width=5)
+    f = ImageFont.truetype(str(ROOT / "assets/fonts/Inter-SemiBold.otf"), 38)
+    d.text((W / 2, (y0 + y1) / 2 - 22), "tu naklejka z linkiem", font=f, fill=yellow, anchor="mm")
+    d.text((W / 2, (y0 + y1) / 2 + 26), "„Zobacz film”", font=f, fill=yellow, anchor="mm")
+    f2 = ImageFont.truetype(str(ROOT / "assets/fonts/Inter-SemiBold.otf"), 34)
+    d.rectangle((0, 0, W, 110), fill=(198, 40, 40, 255))
+    d.text((W / 2, 55), "PODGLĄD — nie publikuj tej wersji", font=f2, fill=(255, 255, 255, 255), anchor="mm")
+    save(g, guide)
+    return {"x0": zone[0], "y0": zone[1], "x1": zone[2], "y1": zone[3]}

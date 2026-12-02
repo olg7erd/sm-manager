@@ -100,6 +100,20 @@ def build(v: Video, out: Path) -> Path:
                      f"<div class=lbl>Opis ({len(ig.get('caption',''))}/2200, hashtagi: {ig.get('caption','').count('#')}/30)</div>"
                      f"<pre>{esc(ig.get('caption',''))}</pre>"
                      f"<div class=lbl>Ustawienia</div><pre>Udostępnij też w siatce profilu: {'tak' if ig.get('share_to_feed', True) else 'nie'}</pre></div>")
+    st = d.get("story") or {}
+    if st.get("enabled"):
+        parts.append("<div class=card><h2>Story (Instagram + Facebook)</h2>")
+        g = v.dir / "story" / "story_guide.jpg"
+        if v.story_image and v.story_image.exists():
+            parts.append("<div class=thumbs>"
+                         f"<figure class=sel><img src='{_img(v.story_image)}'><figcaption>story — do publikacji</figcaption></figure>"
+                         + (f"<figure><img src='{_img(g)}'><figcaption>miejsce na naklejkę z linkiem</figcaption></figure>"
+                            if g.exists() else "") + "</div>")
+        parts.append(f"<div class=lbl>Naklejka z linkiem</div><pre>„{esc(st.get('link_text', 'Zobacz film'))}” → "
+                     f"link do {'rolki na Instagramie' if st.get('link_to', 'instagram') == 'instagram' else esc(st['link_to'])}, "
+                     f"wycentrowana pod tytułem\nKiedy: ok. 3 min po publikacji rolki · Udostępnij na: "
+                     f"{esc(' + '.join(st.get('share_to', ['instagram', 'facebook'])))}\n"
+                     "Półautomat: przygotowuję grafikę i link, naklejkę dodajesz w aplikacji (API jej nie obsługuje).</pre></div>")
     parts.append("</main>")
 
     out.parent.mkdir(parents=True, exist_ok=True)

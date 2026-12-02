@@ -42,6 +42,13 @@ do innego kanału/strony niż w configu marki.
      = tylko etykieta „Nowy film” + tytuł, bez pytania u góry.
    - Logo: `assets/logo.png` (białe, przezroczyste tło); bez pliku rysuje się zastępczy napis.
    `thumb`/`cover` to stary, uniwersalny generator 16:9 — tylko dla filmów poziomych.
+3a. Story (IG + FB, każdy film): `story <slug> --frame N --title "..."` → `videos/<slug>/story/story.jpg`
+   („Nowy film” + tytuł w stylu marki, kadr bez napisu) i `story_guide.jpg` (to samo z zaznaczonym,
+   wycentrowanym pod tytułem miejscem na naklejkę — tylko dla użytkownika, nigdy do publikacji).
+   Sprawdzam wzrokowo. Story jest w podglądzie i w hashu akceptacji.
+   API IG/FB nie dodaje naklejek z linkiem → **półautomat**: ja przygotowuję grafikę i link,
+   użytkownik publikuje story w aplikacji IG z naklejką „Zobacz film” (link do rolki IG)
+   w zaznaczonym miejscu i z udostępnieniem na Facebooka. Story nie publikuję przez API.
 4. Piszę teksty bezpośrednio w `videos/<slug>/video.yaml`: tytuł/opis/tagi YT, tytuł/opis FB,
    caption IG (krótszy, hashtagi). Styl i stopki z `config/channel.yaml`.
 5. `drive push <slug>` — miniatury lądują na Dysku w `RRRR-MM-DD – temat/miniatury/`.
@@ -53,6 +60,11 @@ do innego kanału/strony niż w configu marki.
    - YouTube i Facebook planują się natywnie.
    - Instagram nie ma planowania w API → ustawiam zaplanowane zadanie (send_later) na termin
      publikacji, które uruchomi `publish <slug> --platform instagram`.
+   - Po publikacji rolki IG (planowej lub `--now`): send_later za 3 min → `story-ready <slug>`
+     (link do rolki + grafika na Dysk do `stories/`), potem SendUserFile (status proactive) ze
+     `story.jpg` i `story_guide.jpg` oraz wiadomość z linkiem do skopiowania i instrukcją:
+     naklejka „Link” → wklej link → tekst „Zobacz film” → połóż w zaznaczonym miejscu →
+     „Udostępnij też na Facebooku”. Gdy użytkownik potwierdzi, ustawiam `results.story.posted: true`.
 7. Raportuję linki; commit + push zmian w `videos/<slug>/`.
 
 ## Dysk Google (osobny folder na markę: `brands.<marka>.drive.root_folder_id`)
