@@ -90,4 +90,20 @@ brands:
       youtube: []
     default_hashtags:
       instagram: []
-    style: TODO   # własne logo i kolory — do uzupełnienia (paper/ink/accent/font/logo/logo_text)
+    # Styl z przykładowych miniatur (grudzień 2026): ciemna zaokrąglona ramka, złota obwódka z poświatą,
+    # kremowy tekst, żółte wyróżnienia, „Nowy film” w żółtej pigułce.
+    style:
+      shape: box
+      paper: "#0C1020"       # wypełnienie ramki
+      ink: "#F8F4EC"         # tekst
+      accent: "#FFBD3D"      # *wyróżnienie*
+      border: "#8B7045"      # obwódka + poświata
+      tag_fill: "#FFBD3D"
+      tag_ink: "#0C1020"
+      font: assets/fonts/Nunito-Black.ttf
+      tracking: 0
+      logo: assets/logo-wytlumacz.png   # TODO: plik od użytkownika (białe, przezroczyste tło)
+      logo_text: "wytłumacz.to"
+      # Wypalone etykiety w filmach wykrywamy po żółtym wyróżnieniu (granat ramki myli się z nocnym tłem).
+      # Test na przykładach: kadry z etykietą 0,005–0,010, bez etykiety 0–0,0002.
+      label_detect: {color: "#FFBD3D", threshold: 0.0015}

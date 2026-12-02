@@ -28,6 +28,9 @@ FONT = ROOT / "assets/fonts/PlayfairDisplay-Bold.ttf"
 SS = 2  # supersampling etykiet
 TRACKING = 0.035  # rozstrzelenie liter (ułamek rozmiaru fontu), jak w oryginalnych miniaturach
 LOGO_TEXT = "ustna.ai"
+SHAPE = "paper"          # paper (ustna: poszarpany papier) | box (wytlumacz: zaokrąglona ramka)
+BORDER = (139, 112, 69)  # box: złota obwódka
+TAG_FILL, TAG_INK = (255, 189, 61), (12, 16, 32)  # box: pigułka „Nowy film”
 
 
 def _rgb(hex_: str) -> tuple[int, int, int]:
@@ -37,13 +40,19 @@ def _rgb(hex_: str) -> tuple[int, int, int]:
 
 def apply_style(style) -> None:
     """Ustawia kolory/font/logo marki z config (brands.<marka>.style). Odmawia, gdy styl nieuzupełniony."""
-    global PAPER, INK, RED, FONT, LOGO_TEXT
+    global PAPER, INK, RED, FONT, LOGO_TEXT, SHAPE, BORDER, TAG_FILL, TAG_INK, TRACKING
     if not isinstance(style, dict):
         raise SystemExit("Ta marka nie ma jeszcze stylu miniatur (brands.<marka>.style w config/channel.yaml) — "
                          "potrzebne logo i kolory.")
     PAPER, INK, RED = _rgb(style["paper"]), _rgb(style["ink"]), _rgb(style["accent"])
     FONT = ROOT / style.get("font", "assets/fonts/PlayfairDisplay-Bold.ttf")
     LOGO_TEXT = style.get("logo_text", LOGO_TEXT)
+    SHAPE = style.get("shape", "paper")
+    TRACKING = float(style.get("tracking", TRACKING))
+    if SHAPE == "box":
+        BORDER = _rgb(style.get("border", "#8B7045"))
+        TAG_FILL = _rgb(style.get("tag_fill", style["accent"]))
+        TAG_INK = _rgb(style.get("tag_ink", style["paper"]))
 
 
 def _seg_len(f: ImageFont.FreeTypeFont, s: str) -> float:
@@ -111,9 +120,53 @@ def _torn_polygon(w: int, h: int, rnd: random.Random, amp: float, tear: float) -
     return pts
 
 
+def _draw_text(img: Image.Image, lines: list[dict], ms, x0: float, y0: float, box_w: float, base: float,
+               ink, accent) -> None:
+    d = ImageDraw.Draw(img)
+    y = y0
+    gap = 0.08 * base
+    for line, (f, width, asc, desc) in zip(lines, ms):
+        fs = _font(f.size * SS)
+        x = x0 + (box_w - width * SS) / 2
+        y_base = y + asc * SS
+        for s_, red in line["segs"]:
+            for ch_ in s_:
+                d.text((x, y_base), ch_, font=fs, fill=accent if red else ink, anchor="ls")
+                x += fs.getlength(ch_) + TRACKING * fs.size
+        y += (asc + desc + gap) * SS
+
+
+def box_label(lines: list[dict], base: float, *, min_w: int = 0, max_w: int = 1040, pad_x: int = 60,
+              pad_y: int = 30, tag: bool = False, **_) -> Image.Image:
+    """Styl wytlumacz.to: ciemna zaokrąglona ramka ze złotą obwódką i poświatą; tag = żółta pigułka."""
+    base, ms, text_w, text_h = _text_block(lines, base, max_w - 2 * pad_x)
+    lw = int(max(text_w + 2 * pad_x, min_w))
+    lh = int(text_h + 2 * pad_y)
+    m = 40
+    cw, ch = (lw + 2 * m) * SS, (lh + 2 * m) * SS
+    r = (lh // 2 if tag else 30) * SS
+    rect = (m * SS, m * SS, (m + lw) * SS - 1, (m + lh) * SS - 1)
+    out = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    if not tag:  # poświata
+        glow_m = Image.new("L", (cw, ch), 0)
+        ImageDraw.Draw(glow_m).rounded_rectangle(rect, r, outline=255, width=6 * SS)
+        glow_m = glow_m.filter(ImageFilter.GaussianBlur(14 * SS)).point(lambda v: v * 150 // 255)
+        out.paste(BORDER + (255,), (0, 0), glow_m)
+    body = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ImageDraw.Draw(body).rounded_rectangle(rect, r, fill=(TAG_FILL if tag else PAPER) + (255,),
+                                           outline=None if tag else BORDER + (255,), width=3 * SS)
+    out = Image.alpha_composite(out, body)
+    ink = TAG_INK if tag else INK
+    _draw_text(out, lines, ms, m * SS, m * SS + pad_y * SS, lw * SS, base, ink, TAG_INK if tag else RED)
+    return out.resize((cw // SS, ch // SS), Image.LANCZOS)
+
+
 def label(lines: list[dict], base: float, *, min_w: int = 0, max_w: int = 900, pad_x: int = 60, pad_y: int = 26,
-          seed: int = 1, tilt: float = 0.0) -> Image.Image:
+          seed: int = 1, tilt: float = 0.0, tag: bool = False) -> Image.Image:
     """Zwraca etykietę RGBA (z cieniem) z wyśrodkowanym tekstem."""
+    if SHAPE == "box":
+        return box_label(lines, base, min_w=min_w, max_w=max(max_w, 1000) if not tag else max_w,
+                         pad_x=pad_x, pad_y=pad_y, tag=tag)
     rnd = random.Random(seed)
     base, ms, text_w, text_h = _text_block(lines, base, max_w - 2 * pad_x)
     lw = int(max(text_w + 2 * pad_x, min_w))
@@ -211,15 +264,19 @@ def render(template: str, frame: Path, dest: Path, *, hook: str | None = None, t
     c = background(frame, focus_x)
 
     def new_block(bottom: int):
-        t_lab = label(parse(title), 74, min_w=760, max_w=880, pad_y=30, seed=seed)
+        box = SHAPE == "box"
+        t_lab = label(parse(title), 84 if box else 74, min_w=880 if box else 760, max_w=1000 if box else 880,
+                      pad_y=30, seed=seed)
         top, _ = _paste_center(c, t_lab, bottom=bottom)
-        tag_lab = label(parse(f"*{tag}*"), 46, pad_x=38, pad_y=16, seed=seed + 1)
+        tag_lab = label(parse(f"*{tag}*"), 46, pad_x=38, pad_y=16, seed=seed + 1, tag=True)
         _paste_center(c, tag_lab, bottom=top + 6)  # lekko zachodzi na etykietę tytułu
 
     if template == "hook":
         if not hook:
             raise SystemExit("Szablon hook wymaga --hook")
-        lab = label(parse(hook), 104, max_w=900, pad_x=64, pad_y=34, seed=seed)
+        box = SHAPE == "box"
+        lab = label(parse(hook), 124 if box else 104, min_w=820 if box else 0, max_w=1040 if box else 900,
+                    pad_x=64, pad_y=40 if box else 34, seed=seed)
         if pos == "top":
             _paste_center(c, lab, top=415)
             logo_y = 1580

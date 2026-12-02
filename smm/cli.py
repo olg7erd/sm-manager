@@ -28,9 +28,13 @@ from . import brand, media, preview
 from .store import MEDIA, ROOT, Video, all_videos, brands, load_config, quality_issues
 
 
-def _paper(v: Video):
+def _detect(v: Video) -> dict:
+    """Jak wykryć wypaloną etykietę marki w kadrze: kolor + próg udziału pikseli."""
     st = v.config().get("style")
-    return brand._rgb(st["paper"]) if isinstance(st, dict) else media.PAPER_RGB
+    if not isinstance(st, dict):
+        return {"paper_rgb": media.PAPER_RGB, "threshold": 0.015}
+    d = st.get("label_detect") or {}
+    return {"paper_rgb": brand._rgb(d.get("color", st["paper"])), "threshold": float(d.get("threshold", 0.015))}
 
 
 def cmd_new(a):
@@ -92,7 +96,7 @@ def cmd_new(a):
 
 def cmd_frames(a):
     v = Video(a.slug)
-    frames = media.extract_frames(v.video_file, v.media_dir / "frames", a.n, paper_rgb=_paper(v))
+    frames = media.extract_frames(v.video_file, v.media_dir / "frames", a.n, **_detect(v))
     for f in frames:
         print(f"#{f['index']:2d}  t={f['time_s']:7.2f}s  ostrość={f['sharpness']}"
               f"{'  ← ma już napis w kadrze' if f['has_label'] else ''}")
@@ -144,7 +148,7 @@ def cmd_brand(a):
     style = v.config().get("style")
     brand.apply_style(style)
     frame, t = _frame(v, a.frame, a.at)
-    if media.has_label(frame, _paper(v)) and not a.force:
+    if media.has_label(frame, **_detect(v)) and not a.force:
         raise SystemExit("Ten kadr ma już wypalony napis — miniatura miałaby tekst dwa razy. Wybierz inny kadr "
                          "(--frame/--at) albo --force, jeśli to pewne, że etykieta zostanie przykryta.")
     norm = lambda x: "".join(ch for ch in (x or "").lower() if ch.isalnum())

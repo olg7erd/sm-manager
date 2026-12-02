@@ -82,15 +82,17 @@ def paper_fraction(img: Image.Image, paper_rgb: tuple[int, int, int] = PAPER_RGB
     return hits / (g.width * g.height)
 
 
-def has_label(path: Path, paper_rgb: tuple[int, int, int] = PAPER_RGB) -> bool:
+def has_label(path: Path, paper_rgb: tuple[int, int, int] = PAPER_RGB, threshold: float = 0.015) -> bool:
+    """Czy w kadrze jest już wypalona etykieta (kolor wykrywania i próg zależą od marki)."""
     with Image.open(path) as im:
-        return paper_fraction(im, paper_rgb) > 0.015
+        return paper_fraction(im, paper_rgb) > threshold
 def _sharpness(img: Image.Image) -> float:
     g = img.convert("L").resize((320, int(320 * img.height / img.width)))
     return ImageStat.Stat(g.filter(ImageFilter.FIND_EDGES)).var[0]
 
 
-def extract_frames(video: Path, out_dir: Path, n: int = 12, paper_rgb: tuple[int, int, int] = PAPER_RGB) -> list[dict]:
+def extract_frames(video: Path, out_dir: Path, n: int = 12, paper_rgb: tuple[int, int, int] = PAPER_RGB,
+                   threshold: float = 0.015) -> list[dict]:
     """Wyciąga n klatek równomiernie (pomijając 5% z początku i końca) + robi stykówkę."""
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("frame_*.jpg"):
@@ -106,7 +108,7 @@ def extract_frames(video: Path, out_dir: Path, n: int = 12, paper_rgb: tuple[int
         )
         with Image.open(f) as im:
             frames.append({"index": i, "time_s": round(t, 2), "file": f, "sharpness": round(_sharpness(im), 1),
-                           "has_label": paper_fraction(im, paper_rgb) > 0.015})
+                           "has_label": paper_fraction(im, paper_rgb) > threshold})
     _contact_sheet(frames, out_dir / "contact_sheet.jpg")
     return frames
 

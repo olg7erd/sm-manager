@@ -4,3 +4,6 @@ Licensed under the SIL Open Font License, Version 1.1 — https://openfontlicens
 Playfair Display (https://github.com/clauseggers/Playfair) by Claus Eggers Sørensen.
 Licensed under the SIL Open Font License, Version 1.1. Pliki TTF złożone z podzbiorów latin + latin-ext
 z pakietu @fontsource/playfair-display 5.1.1.
+
+Nunito (https://github.com/googlefonts/nunito) by Vernon Adams, Cyreal, Jacques Le Bailly.
+Licensed under the SIL Open Font License, Version 1.1 — https://openfontlicense.org
