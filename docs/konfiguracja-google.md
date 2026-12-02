@@ -9,9 +9,14 @@ Jedno połączenie z kontem Google obsługuje i YouTube, i Dysk. Zajmie to ok. 1
 2. Na górze: wybór projektu → **Nowy projekt** → nazwa `sm-manager` → Utwórz.
 
 ## 2. Włącz API
-**APIs & Services → Library** — wyszukaj i kliknij **Enable** przy:
-- **YouTube Data API v3**
-- **Google Drive API**
+Otwórz bezpośrednie linki (na górze strony musi być wybrany projekt `sm-manager`) i kliknij
+**Enable / Włącz**:
+- **Google Drive API** — <https://console.cloud.google.com/apis/library/drive.googleapis.com>
+- **YouTube Data API v3** — <https://console.cloud.google.com/apis/library/youtube.googleapis.com>
+
+Nie używaj górnej wyszukiwarki konsoli — pokazuje produkty Google Cloud (np. *Cloud Storage*),
+a nie API. Jeśli szukasz ręcznie: menu ☰ → **APIs & Services → Library** i dopiero tam wpisz
+„Google Drive API”. *Cloud Storage* to inna usługa — nie jest potrzebna.
 
 ## 3. Ekran zgody
 **Google Auth Platform** (lub *APIs & Services → OAuth consent screen*):
