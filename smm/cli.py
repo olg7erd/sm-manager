@@ -185,7 +185,8 @@ def cmd_story(a):
         raise SystemExit("Podaj --title (tytuł na story, składnia jak w miniaturach)")
     dest, guide = v.dir / "story" / "story.jpg", v.dir / "story" / "story_guide.jpg"
     logo = ROOT / (style.get("logo") or "assets/logo.png")
-    zone = brand.render_story(frame, dest, guide, title=title, seed=a.seed, logo=logo, focus_x=a.focus)
+    zone = brand.render_story(frame, dest, guide, title=title, seed=a.seed, logo=logo, focus_x=a.focus,
+                              title_top=a.top)
     st.update({"enabled": True, "image": str(dest.relative_to(v.dir)), "title": title, "sticker_box": zone})
     v.save()
     print(dest)
@@ -307,6 +308,8 @@ def cmd_verify(a):
 
 def cmd_drive(a):
     from . import gdrive
+    if a.action == "push" and a.file_id and not a.slug:  # `drive push <slug>` jak w dokumentacji
+        a.slug, a.file_id = a.file_id, None
     b = Video(a.slug).brand if a.slug else a.brand
     if not b:
         raise SystemExit("Podaj markę: --brand " + "|".join(brands()))
@@ -389,6 +392,7 @@ def main():
     p.add_argument("--frame", type=int, default=0); p.add_argument("--at", type=float)
     p.add_argument("--title", help="tytuł na story; | = nowa linia, *słowo* = wyróżnienie")
     p.add_argument("--seed", type=int, default=7); p.add_argument("--focus", type=float, default=0.5)
+    p.add_argument("--top", type=int, help="góra etykiety tytułu w px na 1920 (domyślnie 620)")
     p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_story)
     p = sp.add_parser("story-ready", help="po publikacji rolki: link + story na Dysk"); p.add_argument("slug")
     p.set_defaults(fn=cmd_story_ready)

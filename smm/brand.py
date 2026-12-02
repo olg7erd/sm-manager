@@ -322,7 +322,7 @@ STICKER_W, STICKER_H = 560, 140  # miejsce na naklejkę z linkiem „Zobacz film
 
 
 def render_story(frame: Path, dest: Path, guide: Path, *, title: str, tag: str = "Nowy film", seed: int = 7,
-                 logo: Path | None = None, focus_x: float = 0.5) -> dict:
+                 logo: Path | None = None, focus_x: float = 0.5, title_top: int | None = None) -> dict:
     """Grafika story: „Nowy film” + tytuł, pod tytułem wycentrowane, puste miejsce na naklejkę z linkiem.
 
     API Instagrama/Facebooka nie dodaje naklejek, więc naklejkę „Zobacz film” użytkownik kładzie
@@ -335,12 +335,13 @@ def render_story(frame: Path, dest: Path, guide: Path, *, title: str, tag: str =
     box = SHAPE == "box"
     t_lab = label(parse(title), 84 if box else 74, min_w=880 if box else 760, max_w=1000 if box else 880,
                   pad_y=30, seed=seed)
-    top, bottom = _paste_center(c, t_lab, top=STORY_TITLE_TOP)
+    top, bottom = _paste_center(c, t_lab, top=title_top or STORY_TITLE_TOP)
     tag_lab = label(parse(f"*{tag}*"), 46, pad_x=38, pad_y=16, seed=seed + 1, tag=True)
     _paste_center(c, tag_lab, bottom=top + 6)
     y0 = bottom + STICKER_GAP
     zone = ((W - STICKER_W) // 2, y0, (W + STICKER_W) // 2, y0 + STICKER_H)
-    draw_logo(c, 1560, logo)
+    if zone[3] < 1500:  # logo tylko, gdy nie koliduje z miejscem na naklejkę
+        draw_logo(c, 1560, logo)
 
     def save(img: Image.Image, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
