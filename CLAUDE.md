@@ -24,17 +24,29 @@ Rozmawiamy po polsku.
    - `combo` — pytanie w paskach u góry + „Nowy film” z tytułem na dole.
    - Składnia: `|` nowa linia, `*…*` czerwone (1–2 kluczowe słowa), `+` na początku linii = większa.
    - Etykieta nie może zasłaniać twarzy postaci ani kluczowych rekwizytów — dobieram kadr i `--pos`.
+   - **Tekst na miniaturze tylko RAZ.** Filmy mają wypalone etykiety — tło biorę wyłącznie z kadru
+     BEZ napisu (`frames` oznacza je „NAPIS”, `brand` odmawia takiego kadru). Miniatura „Nowy film”
+     = tylko etykieta „Nowy film” + tytuł, bez pytania u góry.
    - Logo: `assets/logo.png` (białe, przezroczyste tło); bez pliku rysuje się zastępczy napis.
    `thumb`/`cover` to stary, uniwersalny generator 16:9 — tylko dla filmów poziomych.
 4. Piszę teksty bezpośrednio w `videos/<slug>/video.yaml`: tytuł/opis/tagi YT, tytuł/opis FB,
    caption IG (krótszy, hashtagi). Styl i stopki z `config/channel.yaml`.
-5. `preview <slug>` → wysyłam użytkownikowi `videos/<slug>/preview.html` (SendUserFile, render)
+5. `drive push <slug>` — miniatury lądują na Dysku w `RRRR-MM-DD – temat/miniatury/`.
+   `preview <slug>` → wysyłam użytkownikowi `videos/<slug>/preview.html` (SendUserFile, render)
    i podaję hash wersji. Czekam.
-6. Po akceptacji: `approve <slug> --hash <hash>` → `publish <slug>`.
+6. Po akceptacji: `approve <slug> --hash <hash>`. **Terminy podaje użytkownik** — nie proponuję ich
+   sam. Gdy poda termin: `schedule <slug> --at "RRRR-MM-DD GG:MM"` → `publish <slug>`;
+   „wrzuć teraz” → `publish <slug> --now`. Bez terminu i bez --now `publish` odmawia.
    - YouTube i Facebook planują się natywnie.
    - Instagram nie ma planowania w API → ustawiam zaplanowane zadanie (send_later) na termin
      publikacji, które uruchomi `publish <slug> --platform instagram`.
 7. Raportuję linki; commit + push zmian w `videos/<slug>/`.
+
+## Dysk Google (folder „ustna.ai / wytlumacz.to - publication”)
+Mam prawo edycji. Utrzymuję porządek: nowe pliki użytkownika z `_wrzuc-tutaj/` (lub luzem w
+katalogu głównym) przenoszę do `RRRR-MM-DD – temat/{film,miniatury,stories}/` (`drive inbox`,
+`drive file`). Czego nie umiem przypisać — pytam, a nie zgaduję; śmieci do `_archiwum/`, nigdy
+nie usuwam plików. Data folderu = data dodania filmu.
 
 ## Pliki
 - `config/channel.yaml` — styl kanału, sloty publikacji, stopki, ID stron.

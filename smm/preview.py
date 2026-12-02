@@ -43,7 +43,7 @@ def build(v: Video, out: Path) -> Path:
         lp = pa.astimezone(tz)
         when = f"{days[lp.weekday()]} {lp:%d.%m.%Y, %H:%M} ({cfg.get('timezone')})"
     else:
-        when = "—"
+        when = "do ustalenia (podasz termin osobno)"
     issues = v.validate()
     h = v.content_hash()
 

@@ -58,6 +58,22 @@ def probe(path: Path) -> dict:
 
 
 # --- klatki -------------------------------------------------------------------
+PAPER_RGB = (236, 224, 198)  # kremowe etykiety ustna.ai wypalone w filmie
+
+
+def paper_fraction(img: Image.Image) -> float:
+    """Jaka część kadru to kremowy papier etykiety (>~1,5% = w kadrze jest już napis)."""
+    g = img.convert("RGB").resize((180, 320))
+    r, gg, b = PAPER_RGB
+    px = g.load()
+    hits = sum(1 for x in range(g.width) for y in range(g.height)
+               if abs(px[x, y][0] - r) < 14 and abs(px[x, y][1] - gg) < 14 and abs(px[x, y][2] - b) < 16)
+    return hits / (g.width * g.height)
+
+
+def has_label(path: Path) -> bool:
+    with Image.open(path) as im:
+        return paper_fraction(im) > 0.015
 def _sharpness(img: Image.Image) -> float:
     g = img.convert("L").resize((320, int(320 * img.height / img.width)))
     return ImageStat.Stat(g.filter(ImageFilter.FIND_EDGES)).var[0]
@@ -78,7 +94,8 @@ def extract_frames(video: Path, out_dir: Path, n: int = 12) -> list[dict]:
             check=True,
         )
         with Image.open(f) as im:
-            frames.append({"index": i, "time_s": round(t, 2), "file": f, "sharpness": round(_sharpness(im), 1)})
+            frames.append({"index": i, "time_s": round(t, 2), "file": f, "sharpness": round(_sharpness(im), 1),
+                           "has_label": paper_fraction(im) > 0.015})
     _contact_sheet(frames, out_dir / "contact_sheet.jpg")
     return frames
 
@@ -96,6 +113,9 @@ def _contact_sheet(frames: list[dict], dest: Path, cols: int = 4, tile_w: int = 
         label = f"#{fr['index']}  {fr['time_s']:.0f}s"
         d.rectangle([x, y, x + 150, y + 42], fill=(0, 0, 0))
         d.text((x + 10, y + 6), label, font=font, fill="white")
+        if fr.get("has_label"):
+            d.rectangle([x, y + 46, x + 150, y + 88], fill=(165, 47, 41))
+            d.text((x + 10, y + 52), "NAPIS", font=font, fill="white")
         im.close()
     sheet.save(dest, quality=85)
 

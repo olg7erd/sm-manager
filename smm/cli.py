@@ -6,8 +6,12 @@
   python -m smm.cli cover <slug> --frame N --text "..."
   python -m smm.cli brand <slug> --template hook|new|combo --frame N --hook "Chcesz być|+*bogaty?*" [--title ...] [--select]
   python -m smm.cli preview <slug>
+  python -m smm.cli schedule <slug> --at "2026-12-10 18:00"   # termin TYLKO od użytkownika
   python -m smm.cli approve <slug> --hash <hash z podglądu>     # TYLKO po akceptacji użytkownika
   python -m smm.cli publish <slug> [--platform youtube] [--dry-run]
+  python -m smm.cli drive init|tree|inbox
+  python -m smm.cli drive file <file_id> --slug <slug> --type film|miniatura|stories
+  python -m smm.cli drive push <slug>                          # miniatury → Dysk
   python -m smm.cli status
 """
 from __future__ import annotations
@@ -23,22 +27,6 @@ from . import brand, media, preview
 from .store import MEDIA, ROOT, Video, all_videos, load_config
 
 
-def next_slot(cfg: dict, after: datetime | None = None) -> datetime:
-    tz = ZoneInfo(cfg.get("timezone", "Europe/Warsaw"))
-    now = (after or datetime.now(tz)).astimezone(tz) + timedelta(hours=12)
-    taken = {str(v.data.get("publish_at")) for v in all_videos()}
-    for day in range(0, 120):
-        d = (now + timedelta(days=day)).date()
-        for s in sorted(cfg.get("publish_slots", []), key=lambda s: s["time"]):
-            if s["weekday"] != d.weekday():
-                continue
-            hh, mm = map(int, s["time"].split(":"))
-            cand = datetime(d.year, d.month, d.day, hh, mm, tzinfo=tz)
-            if cand > now and cand.isoformat() not in taken:
-                return cand
-    return now.replace(minute=0, second=0, microsecond=0)
-
-
 def cmd_new(a):
     cfg = load_config()
     v = Video(a.slug)
@@ -46,7 +34,13 @@ def cmd_new(a):
         raise SystemExit(f"{a.slug} już istnieje")
     MEDIA.joinpath(a.slug).mkdir(parents=True, exist_ok=True)
     src = a.source
-    if src.startswith(("http://", "https://")):
+    if a.drive_id:
+        from . import gdrive
+        dest = MEDIA / a.slug / (a.filename or "source.mp4")
+        print("Pobieram z Dysku Google …")
+        gdrive.download(a.drive_id, dest)
+        url = f"gdrive:{a.drive_id}"
+    elif src.startswith(("http://", "https://")):
         name = a.filename or "source.mp4"
         dest = MEDIA / a.slug / name
         print(f"Pobieram {src} …")
@@ -65,7 +59,7 @@ def cmd_new(a):
         "working_title": a.title or a.slug,
         "notes": a.notes or "",
         "source": {"url": url, "file": str(dest.relative_to(ROOT)), "info": info},
-        "publish_at": next_slot(cfg).isoformat(),
+        "publish_at": None,      # termin podaje użytkownik (polecenie schedule)
         "thumbnail": None,
         "thumbnail_frame_time_s": None,
         "cover": None,
@@ -79,14 +73,15 @@ def cmd_new(a):
     }
     v.save()
     print(json.dumps(info, indent=2))
-    print(f"Utworzono {v.path.relative_to(ROOT)}; proponowany termin: {v.data['publish_at']}")
+    print(f"Utworzono {v.path.relative_to(ROOT)}")
 
 
 def cmd_frames(a):
     v = Video(a.slug)
     frames = media.extract_frames(v.video_file, v.media_dir / "frames", a.n)
     for f in frames:
-        print(f"#{f['index']:2d}  t={f['time_s']:7.2f}s  ostrość={f['sharpness']}")
+        print(f"#{f['index']:2d}  t={f['time_s']:7.2f}s  ostrość={f['sharpness']}"
+              f"{'  ← ma już napis w kadrze' if f['has_label'] else ''}")
     print(f"Stykówka: {v.media_dir / 'frames' / 'contact_sheet.jpg'}")
 
 
@@ -133,6 +128,12 @@ def cmd_cover(a):
 def cmd_brand(a):
     v = Video(a.slug)
     frame, t = _frame(v, a.frame, a.at)
+    if media.has_label(frame) and not a.force:
+        raise SystemExit("Ten kadr ma już wypalony napis — miniatura miałaby tekst dwa razy. Wybierz inny kadr "
+                         "(--frame/--at) albo --force, jeśli to pewne, że etykieta zostanie przykryta.")
+    norm = lambda x: "".join(ch for ch in (x or "").lower() if ch.isalnum())
+    if a.template == "combo" and norm(a.hook) == norm(a.title):
+        raise SystemExit("Pytanie i tytuł są takie same — użyj szablonu new (tekst tylko raz).")
     dest = v.dir / "thumbnails" / f"{a.name}.jpg"
     logo = ROOT / a.logo if a.logo else (ROOT / "assets/logo.png")
     brand.render(a.template, frame, dest, hook=a.hook, title=a.title, pos=a.pos, seed=a.seed,
@@ -173,16 +174,33 @@ def cmd_approve(a):
     print(f"Zatwierdzono {a.slug} (hash {a.hash}).")
 
 
+def cmd_schedule(a):
+    """Ustawia termin podany przez użytkownika (czas lokalny z config, np. "2026-12-10 18:00")."""
+    v = Video(a.slug)
+    if a.clear:
+        v.data["publish_at"] = None
+    else:
+        tz = ZoneInfo(load_config().get("timezone", "Europe/Warsaw"))
+        dt = datetime.fromisoformat(a.at)
+        dt = dt.replace(tzinfo=tz) if dt.tzinfo is None else dt
+        v.data["publish_at"] = dt.isoformat()
+    v.save()
+    print(f"Termin {a.slug}: {v.data['publish_at'] or 'brak'}")
+
+
 def cmd_publish(a):
     from .platforms import meta, youtube
     v = Video(a.slug)
     if not a.dry_run and not v.is_approved():
         raise SystemExit("ODMOWA: brak aktualnej akceptacji. Treść zmieniła się po akceptacji albo nie była "
                          "zatwierdzona. Wygeneruj podgląd, pokaż go użytkownikowi i uruchom approve.")
+    if not v.data.get("publish_at") and not a.now and not a.dry_run:
+        raise SystemExit("ODMOWA: brak terminu. Ustaw termin podany przez użytkownika (schedule) "
+                         "albo użyj --now, jeśli użytkownik kazał publikować od razu.")
     targets = [a.platform] if a.platform else v.enabled_platforms()
     results = v.data.setdefault("results", {})
     fns = {"youtube": youtube.publish, "facebook": meta.publish_facebook,
-           "instagram": lambda vid, dry_run: meta.publish_instagram(vid, dry_run, force_now=a.now)}
+           "instagram": lambda vid, dry_run: meta.publish_instagram(vid, dry_run, now=a.now)}
     for p in targets:
         if p not in v.enabled_platforms():
             continue
@@ -190,6 +208,8 @@ def cmd_publish(a):
             print(f"{p}: już wysłane ({results[p].get('url')}) — pomijam")
             continue
         print(f"{p}: {'symulacja' if a.dry_run else 'wysyłam'} …")
+        if a.now:
+            v.data["publish_at"] = None  # natychmiast
         r = fns[p](v, dry_run=a.dry_run)
         print(json.dumps(r, indent=2, ensure_ascii=False))
         if not a.dry_run:
@@ -202,20 +222,52 @@ def cmd_publish(a):
             v.save()
 
 
+def cmd_drive(a):
+    from . import gdrive
+    if a.action == "init":
+        print(json.dumps(gdrive.ensure_structure(), indent=2))
+    elif a.action == "tree":
+        print("\n".join(gdrive.tree()) or "(pusto)")
+    elif a.action == "inbox":
+        ids = gdrive.ensure_structure()
+        for f in gdrive.ls(ids["inbox"]):
+            vm = f.get("videoMediaMetadata") or f.get("imageMediaMetadata") or {}
+            dur = f" {int(vm['durationMillis']) / 1000:.0f}s" if vm.get("durationMillis") else ""
+            print(f"{f['id']}  {f['mimeType']:28s} {vm.get('width', '?')}x{vm.get('height', '?')}{dur}  "
+                  f"{f['createdTime'][:10]}  {f['name']}")
+    elif a.action == "file":
+        if not (a.file_id and a.slug and a.type):
+            raise SystemExit("drive file <file_id> --slug <slug> --type film|miniatura|stories [--rename nazwa]")
+        dirs = gdrive.ensure_video_folders(a.slug)
+        gdrive.move(a.file_id, dirs[a.type], a.rename)
+        print(f"Przeniesiono do {gdrive.video_folder_name(a.slug)}/{gdrive.TYPES[a.type]}/")
+    elif a.action == "archive":
+        gdrive.move(a.file_id, gdrive.ensure_structure()["archive"])
+        print("Przeniesiono do _archiwum/")
+    elif a.action == "push":
+        # wysyła warianty miniatur filmu do <data – temat>/miniatury/
+        v = Video(a.slug)
+        dirs = gdrive.ensure_video_folders(a.slug)
+        for t in sorted(v.dir.glob("thumbnails/*.jpg")):
+            gdrive.upload(t, dirs["miniatura"], f"{a.slug}_{t.name}", "image/jpeg")
+            print(f"↑ miniatury/{a.slug}_{t.name}")
+
+
 def cmd_status(a):
     for v in all_videos():
         appr = "zatwierdzony" if v.is_approved() else ("ZMIENIONY po akceptacji" if v.approval() else "czeka na akceptację")
         res = v.data.get("results", {})
         plat = ", ".join(f"{p}{'✓' if res.get(p, {}).get('id') else ('⏳' if res.get(p, {}).get('pending') else '')}"
                          for p in v.enabled_platforms())
-        print(f"{v.slug:40s} {v.data.get('status'):10s} {appr:24s} {v.data.get('publish_at')}  [{plat}]")
+        print(f"{v.slug:40s} {v.data.get('status'):10s} {appr:24s} {v.data.get('publish_at') or 'termin: —':25s}  [{plat}]")
 
 
 def main():
     ap = argparse.ArgumentParser(prog="smm", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sp.add_parser("new"); p.add_argument("slug"); p.add_argument("--source", required=True)
+    p = sp.add_parser("new"); p.add_argument("slug"); p.add_argument("--source", default="")
+    p.add_argument("--drive-id", help="ID pliku na Dysku Google (zamiast --source)")
     p.add_argument("--notes"); p.add_argument("--title"); p.add_argument("--filename"); p.set_defaults(fn=cmd_new)
     p = sp.add_parser("frames"); p.add_argument("slug"); p.add_argument("-n", type=int, default=12); p.set_defaults(fn=cmd_frames)
     for name, fn in (("thumb", cmd_thumb), ("cover", cmd_cover)):
@@ -234,13 +286,19 @@ def main():
     p.add_argument("--title", help="tytuł do etykiety pod „Nowy film”")
     p.add_argument("--pos", default="top", choices=["top", "low"]); p.add_argument("--seed", type=int, default=7)
     p.add_argument("--focus", type=float, default=0.5); p.add_argument("--logo"); p.add_argument("--no-logo", action="store_true")
+    p.add_argument("--force", action="store_true", help="pozwól na kadr z wypalonym napisem")
     p.add_argument("--name", default="v1"); p.add_argument("--select", action="store_true"); p.set_defaults(fn=cmd_brand)
     p = sp.add_parser("select"); p.add_argument("slug"); p.add_argument("name"); p.set_defaults(fn=cmd_select)
     p = sp.add_parser("preview"); p.add_argument("slug"); p.set_defaults(fn=cmd_preview)
     p = sp.add_parser("approve"); p.add_argument("slug"); p.add_argument("--hash", required=True); p.set_defaults(fn=cmd_approve)
     p = sp.add_parser("publish"); p.add_argument("slug"); p.add_argument("--platform", choices=["youtube", "facebook", "instagram"])
-    p.add_argument("--dry-run", action="store_true"); p.add_argument("--now", action="store_true", help="Instagram: publikuj natychmiast")
+    p.add_argument("--dry-run", action="store_true"); p.add_argument("--now", action="store_true", help="publikuj od razu (tylko na polecenie użytkownika)")
     p.set_defaults(fn=cmd_publish)
+    p = sp.add_parser("schedule"); p.add_argument("slug"); p.add_argument("--at", help='np. "2026-12-10 18:00"')
+    p.add_argument("--clear", action="store_true"); p.set_defaults(fn=cmd_schedule)
+    p = sp.add_parser("drive"); p.add_argument("action", choices=["init", "tree", "inbox", "file", "archive", "push"])
+    p.add_argument("file_id", nargs="?"); p.add_argument("--slug"); p.add_argument("--rename")
+    p.add_argument("--type", choices=["film", "miniatura", "stories"]); p.set_defaults(fn=cmd_drive)
     p = sp.add_parser("status"); p.set_defaults(fn=cmd_status)
 
     a = ap.parse_args()

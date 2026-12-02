@@ -29,16 +29,17 @@ python -m smm.cli status
 Plik `~/.config/sm-manager/credentials.yaml` (lub zmienne `SMM_YOUTUBE_CLIENT_ID` itd.):
 
 ```yaml
-youtube:
+google:                   # YouTube + Dysk Google
   client_id: ...
   client_secret: ...
-  refresh_token: ...      # zakresy: youtube.upload, youtube
+  refresh_token: ...      # zakresy: youtube.upload, youtube, drive
 meta:
   page_token: ...         # długoterminowy token strony FB
 ```
 
-### YouTube
-Projekt w Google Cloud z włączonym YouTube Data API v3 i klientem OAuth.
+### YouTube + Dysk Google
+Projekt w Google Cloud z włączonymi YouTube Data API v3 i Google Drive API oraz klientem OAuth
+(typ „Desktop”). Ekran zgody ustaw na „In production” — w trybie „Testing” token wygasa po 7 dniach.
 **Uwaga:** dopóki projekt nie przejdzie audytu YouTube API, wszystkie filmy wrzucone przez API
 są wymuszone jako prywatne — planowana publikacja (`publishAt`) nie zadziała.
 

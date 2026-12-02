@@ -37,9 +37,12 @@ def _check(r: requests.Response) -> dict:
 def publish_facebook(v: Video, dry_run: bool = False) -> dict:
     m, _ = _cfg()
     fb = v.data["platforms"]["facebook"]
-    ts = int(v.publish_at().timestamp())
-    fields = {"title": fb.get("title", ""), "description": fb.get("description", ""),
-              "published": "false", "scheduled_publish_time": str(ts)}
+    pa = v.publish_at()
+    fields = {"title": fb.get("title", ""), "description": fb.get("description", "")}
+    if pa and pa > datetime.now(timezone.utc):
+        fields.update(published="false", scheduled_publish_time=str(int(pa.timestamp())))
+    else:
+        fields["published"] = "true"
     if dry_run:
         return {"dry_run": True, "request": fields}
     url = f"https://graph-video.facebook.com/{m['graph_api_version']}/{m['facebook_page_id']}/videos"
@@ -53,15 +56,15 @@ def publish_facebook(v: Video, dry_run: bool = False) -> dict:
         for f in files.values():
             f[1].close()
     return {"id": j["id"], "url": f"https://www.facebook.com/{m['facebook_page_id']}/videos/{j['id']}",
-            "scheduled_for": datetime.fromtimestamp(ts, timezone.utc).isoformat()}
+            "scheduled_for": pa.isoformat() if fields["published"] == "false" else "od razu"}
 
 
 # --- Instagram ---------------------------------------------------------------
-def publish_instagram(v: Video, dry_run: bool = False, force_now: bool = False) -> dict:
+def publish_instagram(v: Video, dry_run: bool = False, now: bool = False) -> dict:
     m, base = _cfg()
     ig = v.data["platforms"]["instagram"]
     pa = v.publish_at()
-    now = datetime.now(timezone.utc)
+    t_now = datetime.now(timezone.utc)
     params = {"media_type": "REELS", "upload_type": "resumable", "caption": ig.get("caption", ""),
               "share_to_feed": "true" if ig.get("share_to_feed", True) else "false"}
     if ig.get("cover_url"):
@@ -70,7 +73,7 @@ def publish_instagram(v: Video, dry_run: bool = False, force_now: bool = False) 
         params["thumb_offset"] = str(int(v.data["thumbnail_frame_time_s"] * 1000))
     if dry_run:
         return {"dry_run": True, "request": params}
-    if not force_now and (pa - now).total_seconds() > 300:
+    if not now and pa and (pa - t_now).total_seconds() > 300:
         return {"pending": True, "due": pa.isoformat(),
                 "note": "Instagram nie wspiera planowania przez API — opublikuj o czasie (zadanie zaplanowane)."}
 

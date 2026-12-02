@@ -1,6 +1,7 @@
 """YouTube Data API v3: upload jako prywatny z publishAt + własna miniatura.
 
-Wymaga: client_id, client_secret, refresh_token (OAuth, zakres youtube.upload + youtube).
+Wymaga: google.client_id, google.client_secret, google.refresh_token
+(OAuth, zakresy: youtube.upload, youtube, drive — to samo konto obsługuje Dysk).
 Uwaga: projekt Google Cloud bez audytu YouTube API wymusza status "private" na zawsze —
 wtedy publishAt nie zadziała. Patrz README.
 """
@@ -8,7 +9,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import timezone
+from datetime import datetime, timezone
 
 import requests
 
@@ -24,9 +25,9 @@ CHUNK = 16 * 1024 * 1024
 
 def access_token() -> str:
     r = requests.post(TOKEN_URL, data={
-        "client_id": cred("youtube", "client_id"),
-        "client_secret": cred("youtube", "client_secret"),
-        "refresh_token": cred("youtube", "refresh_token"),
+        "client_id": cred("google", "client_id"),
+        "client_secret": cred("google", "client_secret"),
+        "refresh_token": cred("google", "refresh_token"),
         "grant_type": "refresh_token",
     }, timeout=30)
     r.raise_for_status()
@@ -45,12 +46,18 @@ def build_body(v: Video) -> dict:
             "defaultLanguage": cfg.get("language", "pl"),
             "defaultAudioLanguage": cfg.get("language", "pl"),
         },
-        "status": {
-            "privacyStatus": "private",
-            "publishAt": v.publish_at().astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-            "selfDeclaredMadeForKids": bool(yt.get("made_for_kids", cfg["youtube"]["made_for_kids"])),
-        },
+        "status": _status(v, yt, cfg),
     }
+
+
+def _status(v: Video, yt: dict, cfg: dict) -> dict:
+    st = {"selfDeclaredMadeForKids": bool(yt.get("made_for_kids", cfg["youtube"]["made_for_kids"]))}
+    pa = v.publish_at()
+    if pa and pa > datetime.now(timezone.utc):
+        st.update(privacyStatus="private", publishAt=pa.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
+    else:
+        st["privacyStatus"] = "public"   # publikacja od razu
+    return st
 
 
 def publish(v: Video, dry_run: bool = False) -> dict:
@@ -92,7 +99,7 @@ def publish(v: Video, dry_run: bool = False) -> dict:
         t = requests.post(THUMB_URL, params={"videoId": vid}, headers={**auth, "Content-Type": "image/jpeg"},
                           data=v.thumbnail.read_bytes(), timeout=120)
         result["thumbnail"] = "ok" if t.ok else f"błąd {t.status_code}: {t.text[:300]}"
-    if not video["status"].get("publishAt"):
+    if body["status"].get("publishAt") and not video["status"].get("publishAt"):
         result["warning"] = ("YouTube nie przyjął publishAt — prawdopodobnie projekt API nie przeszedł audytu "
                              "i film jest zablokowany jako prywatny.")
     return result

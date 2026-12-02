@@ -4,11 +4,7 @@ channel_name: "ustna.ai"
 language: pl
 timezone: Europe/Warsaw
 
-# Stałe sloty publikacji (proponowane domyślnie przy nowym filmie).
-# weekday: 0=pon ... 6=niedz
-publish_slots:
-  - {weekday: 1, time: "18:00"}   # wtorek
-  - {weekday: 4, time: "18:00"}   # piątek
+# Terminy publikacji podaje użytkownik przy każdym filmie (polecenie schedule).
 
 # Stałe elementy doklejane na końcu opisów.
 footers:
@@ -32,6 +28,9 @@ thumbnail:
   accent_color: "#FFD400"   # pasek / podkreślenie
   logo: null                # np. assets/logo.png
   uppercase: true
+
+drive:
+  root_folder_id: 1xSCatjl8dGBQh9UbWOqVMRQtZuyMDFCn   # "ustna.ai / wytlumacz.to - publication"
 
 youtube:
   category_id: "22"         # 22 = People & Blogs

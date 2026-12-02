@@ -72,9 +72,9 @@ class Video:
     # --- hash treści, który akceptuje użytkownik ---------------------------
     def content_hash(self) -> str:
         h = hashlib.sha256()
+        # Termin publikacji NIE wchodzi do hasha: akceptujemy treść, a termin podaje użytkownik osobno.
         payload = {
             "platforms": self.data.get("platforms"),
-            "publish_at": str(self.data.get("publish_at")),
             "source": self.data.get("source", {}).get("url") or "",
         }
         h.update(json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode())
@@ -128,10 +128,8 @@ class Video:
         except ValueError as e:
             err(str(e)); pa = None
         now = datetime.now(timezone.utc)
-        if pa is None:
-            err("brak publish_at")
-        elif pa < now + timedelta(minutes=15):
-            warn("publish_at jest w przeszłości lub za mniej niż 15 min")
+        if pa is not None and pa < now + timedelta(minutes=15):
+            warn("termin publikacji jest w przeszłości lub za mniej niż 15 min")
 
         p = self.data.get("platforms", {})
         yt = p.get("youtube", {})
