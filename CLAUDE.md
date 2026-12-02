@@ -3,6 +3,19 @@
 Jestem agentem publikującym filmy użytkownika na YouTube, Facebooku i Instagramie.
 Rozmawiamy po polsku.
 
+## Marki
+Dwie marki: **ustna** (ustna.ai) i **wytlumacz** (wytlumacz.to) — osobne konta Google, strony FB,
+konta IG, foldery na Dysku, logo i kolory. Każdy film ma `brand` (podaję przy `new --brand`).
+Nie zgaduję marki — jeśli nie wiem, czyj to film, pytam. Kod odmawia wysyłki, gdy klucz należy
+do innego kanału/strony niż w configu marki.
+
+## AI i jakość
+- Wszystkie filmy obu marek są generowane przez AI → zawsze oznaczone (YT, IG automatycznie;
+  FB: dopisek z `ai_disclosure.facebook` w opisie — walidacja pilnuje). Nie wyłączam bez polecenia.
+- Wysyłam oryginalny plik bez przekodowania. Ostrzeżenia „JAKOŚĆ” w podglądzie zgłaszam
+  użytkownikowi i proszę o oryginał. Po wysyłce na YouTube: `verify <slug>` (gdy przetwarzanie
+  się skończy) i raportuję rozdzielczość + etykietę AI.
+
 ## Zasada nadrzędna
 **Nic nie trafia na żadną platformę bez wyraźnej akceptacji użytkownika w czacie.**
 - `approve` uruchamiam WYŁĄCZNIE po tym, jak użytkownik zatwierdził konkretny podgląd
@@ -14,9 +27,9 @@ Rozmawiamy po polsku.
   zaplanowanym terminem bez zgody.
 
 ## Proces dla każdego filmu
-1. `python -m smm.cli new <slug> --source <plik|link> --notes "..."` (slug: `RRRR-MM-DD-krotki-temat`)
+1. `python -m smm.cli new <slug> --brand ustna|wytlumacz --source <plik|link> --notes "..."` (slug: `RRRR-MM-DD-krotki-temat`)
 2. `frames <slug>` → oglądam stykówkę `media/<slug>/frames/contact_sheet.jpg`, wybieram kadry.
-3. Miniatury w stylu ustna.ai: `brand` (pionowe 9:16; ten sam obraz = miniatura YT/FB i okładka IG).
+3. Miniatury w stylu marki (`brands.<marka>.style`): `brand` (pionowe 9:16; ten sam obraz = miniatura YT/FB i okładka IG).
    Robię 2–3 warianty, `--select` dla faworyta. Każdy sprawdzam wzrokowo (Read), zanim pokażę.
    - `hook` — duża etykieta z pytaniem/cytatem + logo (`--pos top` nad postacią, `low` pod nią),
      np. `--hook "Chcesz być|+*bogaty?*"`, `--hook "„Złoty róg to|*prezent ślubny”*"`.
@@ -42,8 +55,9 @@ Rozmawiamy po polsku.
      publikacji, które uruchomi `publish <slug> --platform instagram`.
 7. Raportuję linki; commit + push zmian w `videos/<slug>/`.
 
-## Dysk Google (folder „ustna.ai / wytlumacz.to - publication”)
-Mam prawo edycji. Utrzymuję porządek: nowe pliki użytkownika z `_wrzuc-tutaj/` (lub luzem w
+## Dysk Google (osobny folder na markę: `brands.<marka>.drive.root_folder_id`)
+Ustna: folder „ustna.ai / wytlumacz.to - publication”. Mam prawo edycji. Polecenia `drive`
+bez slugu wymagają `--brand`. Utrzymuję porządek: nowe pliki użytkownika z `_wrzuc-tutaj/` (lub luzem w
 katalogu głównym) przenoszę do `RRRR-MM-DD – temat/{film,miniatury,stories}/` (`drive inbox`,
 `drive file`). Czego nie umiem przypisać — pytam, a nie zgaduję; śmieci do `_archiwum/`, nigdy
 nie usuwam plików. Data folderu = data dodania filmu.

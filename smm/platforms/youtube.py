@@ -1,7 +1,9 @@
 """YouTube Data API v3: upload jako prywatny z publishAt + własna miniatura.
 
-Wymaga: google.client_id, google.client_secret, google.refresh_token
-(OAuth, zakresy: youtube.upload, youtube, drive — to samo konto obsługuje Dysk).
+Wymaga: google.client_id, google.client_secret (wspólny klient OAuth) oraz google.refresh_token
+osobno dla każdej marki (OAuth, zakresy: youtube.upload, youtube, drive — to samo konto obsługuje Dysk).
+Przed wysyłką sprawdzamy, że token należy do kanału z configu marki (youtube.channel_id).
+Filmy oznaczamy jako syntetyczne (status.containsSyntheticMedia), gdy ai_generated.
 Uwaga: projekt Google Cloud bez audytu YouTube API wymusza status "private" na zawsze —
 wtedy publishAt nie zadziała. Patrz README.
 """
@@ -14,7 +16,7 @@ from datetime import datetime, timezone
 import requests
 
 from . import cred
-from ..store import Video, load_config
+from ..store import Video, is_todo
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
@@ -23,19 +25,37 @@ API = "https://www.googleapis.com/youtube/v3"
 CHUNK = 16 * 1024 * 1024
 
 
-def access_token() -> str:
+def access_token(brand: str) -> str:
     r = requests.post(TOKEN_URL, data={
-        "client_id": cred("google", "client_id"),
-        "client_secret": cred("google", "client_secret"),
-        "refresh_token": cred("google", "refresh_token"),
+        "client_id": cred("google", "client_id", brand),
+        "client_secret": cred("google", "client_secret", brand),
+        "refresh_token": cred("google", "refresh_token", brand),
         "grant_type": "refresh_token",
     }, timeout=30)
     r.raise_for_status()
     return r.json()["access_token"]
 
 
+def my_channel(tok: str) -> dict:
+    r = requests.get(f"{API}/channels", params={"part": "snippet", "mine": "true"},
+                     headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+    r.raise_for_status()
+    items = r.json().get("items") or []
+    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"]} if items else {}
+
+
+def check_channel(v: Video, tok: str) -> None:
+    want = v.config().get("youtube", {}).get("channel_id")
+    if is_todo(want):
+        raise SystemExit(f"ODMOWA: marka {v.brand} nie ma youtube.channel_id w config/channel.yaml")
+    got = my_channel(tok)
+    if got.get("id") != want:
+        raise SystemExit(f"ODMOWA: klucz marki {v.brand} wskazuje kanał {got or '—'}, a oczekiwano {want}. "
+                         "Nic nie wysłano.")
+
+
 def build_body(v: Video) -> dict:
-    cfg = load_config()
+    cfg = v.config()
     yt = v.data["platforms"]["youtube"]
     return {
         "snippet": {
@@ -51,7 +71,8 @@ def build_body(v: Video) -> dict:
 
 
 def _status(v: Video, yt: dict, cfg: dict) -> dict:
-    st = {"selfDeclaredMadeForKids": bool(yt.get("made_for_kids", cfg["youtube"]["made_for_kids"]))}
+    st = {"selfDeclaredMadeForKids": bool(yt.get("made_for_kids", cfg["youtube"]["made_for_kids"])),
+          "containsSyntheticMedia": v.ai_generated()}
     pa = v.publish_at()
     if pa and pa > datetime.now(timezone.utc):
         st.update(privacyStatus="private", publishAt=pa.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"))
@@ -64,7 +85,8 @@ def publish(v: Video, dry_run: bool = False) -> dict:
     body = build_body(v)
     if dry_run:
         return {"dry_run": True, "request": body}
-    tok = access_token()
+    tok = access_token(v.brand)
+    check_channel(v, tok)
     auth = {"Authorization": f"Bearer {tok}"}
     size = os.path.getsize(v.video_file)
 
@@ -99,7 +121,40 @@ def publish(v: Video, dry_run: bool = False) -> dict:
         t = requests.post(THUMB_URL, params={"videoId": vid}, headers={**auth, "Content-Type": "image/jpeg"},
                           data=v.thumbnail.read_bytes(), timeout=120)
         result["thumbnail"] = "ok" if t.ok else f"błąd {t.status_code}: {t.text[:300]}"
+    if v.ai_generated() and not video["status"].get("containsSyntheticMedia"):
+        result["warning_ai"] = "YouTube nie potwierdził oznaczenia AI — ustaw je ręcznie w Studio."
     if body["status"].get("publishAt") and not video["status"].get("publishAt"):
         result["warning"] = ("YouTube nie przyjął publishAt — prawdopodobnie projekt API nie przeszedł audytu "
                              "i film jest zablokowany jako prywatny.")
     return result
+
+
+def verify(v: Video) -> dict:
+    """Po wysyłce: czy YouTube przetworzył film w pełnej jakości i czy ma oznaczenie AI."""
+    vid = (v.data.get("results", {}).get("youtube") or {}).get("id")
+    if not vid:
+        raise SystemExit("Film nie był jeszcze wysłany na YouTube")
+    tok = access_token(v.brand)
+    r = requests.get(f"{API}/videos", params={"id": vid, "part": "status,processingDetails,fileDetails,contentDetails"},
+                     headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+    r.raise_for_status()
+    items = r.json().get("items") or []
+    if not items:
+        raise SystemExit(f"YouTube nie zwrócił filmu {vid}")
+    it = items[0]
+    vs = ((it.get("fileDetails") or {}).get("videoStreams") or [{}])[0]
+    src = v.data.get("source", {}).get("info", {})
+    out = {
+        "processing": (it.get("processingDetails") or {}).get("processingStatus"),
+        "uploaded": f"{vs.get('widthPixels', '?')}×{vs.get('heightPixels', '?')}",
+        "source": f"{src.get('width', '?')}×{src.get('height', '?')}",
+        "definition": (it.get("contentDetails") or {}).get("definition"),  # hd / sd
+        "ai_label": it["status"].get("containsSyntheticMedia"),
+        "privacy": it["status"].get("privacyStatus"),
+    }
+    if vs.get("widthPixels") and src.get("width") and \
+            sorted((vs["widthPixels"], vs["heightPixels"])) != sorted((src["width"], src["height"])):
+        out["warning"] = "Rozdzielczość na YouTube różni się od pliku źródłowego!"
+    if out["processing"] != "succeeded":
+        out["note"] = "Przetwarzanie trwa — HD/4K pojawia się po kilku–kilkunastu minutach. Sprawdź ponownie."
+    return out

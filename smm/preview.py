@@ -6,7 +6,7 @@ import html
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .store import Video, load_config
+from .store import Video
 
 CSS = """
 :root{--bg:#f6f6f4;--card:#fff;--fg:#16161a;--muted:#6b6b72;--line:#e3e3df;--err:#c62828;--warn:#a15c00;--ok:#1b7a3d}
@@ -33,7 +33,7 @@ def _img(path: Path) -> str:
 
 
 def build(v: Video, out: Path) -> Path:
-    cfg = load_config()
+    cfg = v.config()
     esc = html.escape
     d = v.data
     tz = ZoneInfo(cfg.get("timezone", "Europe/Warsaw"))
@@ -47,7 +47,9 @@ def build(v: Video, out: Path) -> Path:
     issues = v.validate()
     h = v.content_hash()
 
+    ai = "TAK — oznaczony jako treść AI" if v.ai_generated() else "NIE (wyłączone dla tego filmu)"
     parts = [f"<main><h1>{esc(d.get('working_title') or v.slug)}</h1>",
+             f"<div class=meta>Marka: <b>{esc(cfg.get('channel_name') or v.brand)}</b> · AI: <b>{esc(ai)}</b></div>",
              f"<div class=meta>Publikacja: <b>{esc(when)}</b> · Platformy: <b>{', '.join(v.enabled_platforms()) or '—'}</b>"
              f" · Wersja do akceptacji: <span class=hash>{h}</span></div>"]
 
@@ -59,7 +61,10 @@ def build(v: Video, out: Path) -> Path:
         parts.append("<p class=okk>Wszystko w limitach platform.</p>")
     info = d.get("source", {}).get("info")
     if info:
-        parts.append(f"<p class=meta>Plik: {info['width']}×{info['height']}, {info['duration_s']:.0f} s, {info['size_mb']} MB</p>")
+        extra = "".join(f", {lbl}{info[k]}{unit}" for k, lbl, unit in
+                        (("codec", "", ""), ("fps", "", " kl./s"), ("bitrate_mbps", "", " Mb/s")) if info.get(k))
+        parts.append(f"<p class=meta>Plik (wysyłany bez przekodowania): {info['width']}×{info['height']}, "
+                     f"{info['duration_s']:.0f} s, {info['size_mb']} MB{esc(extra)}</p>")
     parts.append("</div>")
 
     variants = sorted(v.dir.glob("thumbnails/*.jpg"))

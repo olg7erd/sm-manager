@@ -1,44 +1,93 @@
-# Globalne ustawienia kanału. Uzupełnij pola oznaczone TODO.
+# Ustawienia publikacji. Dwie marki: ustna (ustna.ai) i wytlumacz (wytlumacz.to).
+# Góra pliku = ustawienia wspólne; sekcja `brands.<marka>` nadpisuje je dla danej marki.
+# Każdy film ma w video.yaml pole `brand` — od niego zależą konta, klucze, folder na Dysku i styl.
 
-channel_name: "ustna.ai"
 language: pl
 timezone: Europe/Warsaw
 
 # Terminy publikacji podaje użytkownik przy każdym filmie (polecenie schedule).
 
-# Stałe elementy doklejane na końcu opisów.
-footers:
-  youtube: |
-    TODO: linki, social media, disclaimer
-  facebook: ""
-  instagram: ""
+# Wszystkie filmy obu marek są generowane przez AI → oznaczamy je na platformach:
+#   YouTube: status.containsSyntheticMedia, Instagram: is_ai_generated,
+#   Facebook: API nie ma takiego pola → dopisek w opisie (ai_disclosure.facebook).
+# Pojedynczy film może to nadpisać w video.yaml (ai_generated: false) — tylko na polecenie użytkownika.
+ai_generated: true
+ai_disclosure:
+  facebook: "🤖 Film powstał z użyciem AI."
 
-default_tags:
-  youtube: []
-default_hashtags:
-  instagram: []
-
-# Styl miniatur ustna.ai (pionowe 9:16): smm/brand.py — kremowy papier #ECE0C6,
-# tekst #2A241F, wyróżnienia #A52F29, Playfair Display Bold, logo assets/logo.png.
-# Poniżej ustawienia starego, uniwersalnego generatora 16:9 (polecenie `thumb`).
-thumbnail:
-  font: assets/fonts/InterDisplay-Black.otf
-  text_color: "#FFFFFF"
-  stroke_color: "#000000"
-  accent_color: "#FFD400"   # pasek / podkreślenie
-  logo: null                # np. assets/logo.png
-  uppercase: true
-
-drive:
-  root_folder_id: 1xSCatjl8dGBQh9UbWOqVMRQtZuyMDFCn   # "ustna.ai / wytlumacz.to - publication"
+# Kontrola jakości pliku przed wysyłką (ostrzeżenia w podglądzie).
+quality:
+  min_short_side: 1080       # px — poniżej: ostrzeżenie
+  min_bitrate_mbps: 4        # przy 1080p; niższy = plik prawdopodobnie przekompresowany
+  max_fps: 60
+  codecs: [h264, hevc]
 
 youtube:
-  # Klucze SMM_GOOGLE_* są wyłącznie dla kanału Ustna AI. wytlumacz.to — osobna konfiguracja później.
-  channel_id: UCei2sdI2VkHNPfQpCjUpK7Q   # "Ustna AI"
   category_id: "22"         # 22 = People & Blogs
   made_for_kids: false
 
 meta:
   graph_api_version: v27.0
-  facebook_page_id: "1418566151329381"   # strona "Ustna.ai"
-  instagram_user_id: "17841415875921708"   # konto IG @ustnaai ("ustna.ai")
+
+# Stary, uniwersalny generator 16:9 (polecenie `thumb`) — tylko filmy poziome.
+thumbnail:
+  font: assets/fonts/InterDisplay-Black.otf
+  text_color: "#FFFFFF"
+  stroke_color: "#000000"
+  accent_color: "#FFD400"
+  logo: null
+  uppercase: true
+
+brands:
+  ustna:
+    channel_name: "ustna.ai"
+    # Klucze: SMM_USTNA_GOOGLE_REFRESH_TOKEN (lub dotychczasowe SMM_GOOGLE_REFRESH_TOKEN),
+    #         SMM_USTNA_META_PAGE_TOKEN (lub SMM_META_PAGE_TOKEN).
+    legacy_credentials: true
+    youtube:
+      channel_id: UCei2sdI2VkHNPfQpCjUpK7Q          # "Ustna AI"
+    meta:
+      facebook_page_id: "1418566151329381"        # strona "Ustna.ai"
+      instagram_user_id: "17841415875921708"      # IG @ustnaai
+    drive:
+      root_folder_id: 1xSCatjl8dGBQh9UbWOqVMRQtZuyMDFCn   # "ustna.ai / wytlumacz.to - publication"
+    footers:
+      youtube: |
+        TODO: linki, social media, disclaimer
+      facebook: ""
+      instagram: ""
+    default_tags:
+      youtube: []
+    default_hashtags:
+      instagram: []
+    # Styl miniatur (smm/brand.py): etykiety z papieru na kadrze 9:16.
+    style:
+      paper: "#ECE0C6"
+      ink: "#2A241F"
+      accent: "#A52F29"
+      font: assets/fonts/PlayfairDisplay-Bold.ttf
+      logo: assets/logo.png
+      logo_text: "ustna.ai"
+
+  wytlumacz:
+    channel_name: "wytlumacz.to"
+    # Osobne konto Google i osobna strona FB/IG. Klucze (bez zapasowych — nigdy nie używamy kluczy Ustnej):
+    #   SMM_WYTLUMACZ_GOOGLE_REFRESH_TOKEN  (ten sam klient OAuth: SMM_GOOGLE_CLIENT_ID/SECRET)
+    #   SMM_WYTLUMACZ_META_PAGE_TOKEN
+    youtube:
+      channel_id: TODO
+    meta:
+      facebook_page_id: TODO
+      instagram_user_id: TODO
+    drive:
+      root_folder_id: TODO
+    footers:
+      youtube: |
+        TODO: linki, social media, disclaimer
+      facebook: ""
+      instagram: ""
+    default_tags:
+      youtube: []
+    default_hashtags:
+      instagram: []
+    style: TODO   # własne logo i kolory — do uzupełnienia (paper/ink/accent/font/logo/logo_text)

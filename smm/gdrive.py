@@ -1,13 +1,16 @@
 """Google Drive: porządkowanie folderu publikacji, pobieranie filmów, wysyłanie miniatur.
 
-Struktura (config: drive.root_folder_id):
+Każda marka ma własny folder (brands.<marka>.drive.root_folder_id) i własne konto Google.
+Przed użyciem: use("<marka>").
+
+Struktura:
   <root>/
     _wrzuc-tutaj/                     ← tu użytkownik wrzuca nowe pliki
     RRRR-MM-DD – <temat>/             ← jeden folder na film (data + temat = slug)
       film/  miniatury/  stories/
     _archiwum/                        ← pliki, których nie da się przypisać
 
-Autoryzacja: to samo konto Google co YouTube (zakres https://www.googleapis.com/auth/drive).
+Autoryzacja: to samo konto Google co YouTube danej marki (zakres https://www.googleapis.com/auth/drive).
 """
 from __future__ import annotations
 
@@ -18,7 +21,7 @@ from pathlib import Path
 import requests
 
 from .platforms.youtube import access_token
-from .store import load_config
+from .store import is_todo, load_config
 
 API = "https://www.googleapis.com/drive/v3"
 UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
@@ -27,13 +30,27 @@ INBOX, ARCHIVE = "_wrzuc-tutaj", "_archiwum"
 TYPES = {"film": "film", "miniatura": "miniatury", "stories": "stories"}
 COMMON = {"supportsAllDrives": "true"}
 
-_tok: str | None = None
+_brand: str | None = None
+_tok: dict[str, str] = {}
+
+
+def use(brand: str) -> None:
+    """Ustala markę (konto Google + folder główny) dla kolejnych operacji na Dysku."""
+    global _brand
+    load_config(brand)  # walidacja nazwy
+    _brand = brand
+
+
+def _b() -> str:
+    if not _brand:
+        raise SystemExit("Dysk: nie wybrano marki (gdrive.use) — błąd w kodzie")
+    return _brand
 
 
 def _h() -> dict:
-    global _tok
-    _tok = _tok or access_token()
-    return {"Authorization": f"Bearer {_tok}"}
+    b = _b()
+    _tok[b] = _tok.get(b) or access_token(b)
+    return {"Authorization": f"Bearer {_tok[b]}"}
 
 
 def _ok(r: requests.Response) -> dict:
@@ -43,9 +60,9 @@ def _ok(r: requests.Response) -> dict:
 
 
 def root_id() -> str:
-    rid = (load_config().get("drive") or {}).get("root_folder_id")
-    if not rid:
-        raise SystemExit("Brak drive.root_folder_id w config/channel.yaml")
+    rid = (load_config(_b()).get("drive") or {}).get("root_folder_id")
+    if is_todo(rid):
+        raise SystemExit(f"Brak brands.{_b()}.drive.root_folder_id w config/channel.yaml")
     return rid
 
 

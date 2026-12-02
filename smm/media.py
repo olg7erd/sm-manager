@@ -54,32 +54,43 @@ def probe(path: Path) -> dict:
         "vertical": h > w,
         "size_mb": round(int(j["format"]["size"]) / 1e6, 1),
         "codec": v["codec_name"],
+        "fps": _fps(v.get("avg_frame_rate") or v.get("r_frame_rate")),
+        "bitrate_mbps": round(int(v.get("bit_rate") or j["format"].get("bit_rate") or 0) / 1e6, 1) or None,
+        "pix_fmt": v.get("pix_fmt"),
     }
+
+
+def _fps(rate: str | None) -> float | None:
+    try:
+        n, d = (rate or "0/0").split("/")
+        return round(int(n) / int(d), 2) if int(d) else None
+    except ValueError:
+        return None
 
 
 # --- klatki -------------------------------------------------------------------
 PAPER_RGB = (236, 224, 198)  # kremowe etykiety ustna.ai wypalone w filmie
 
 
-def paper_fraction(img: Image.Image) -> float:
+def paper_fraction(img: Image.Image, paper_rgb: tuple[int, int, int] = PAPER_RGB) -> float:
     """Jaka część kadru to kremowy papier etykiety (>~1,5% = w kadrze jest już napis)."""
     g = img.convert("RGB").resize((180, 320))
-    r, gg, b = PAPER_RGB
+    r, gg, b = paper_rgb
     px = g.load()
     hits = sum(1 for x in range(g.width) for y in range(g.height)
                if abs(px[x, y][0] - r) < 14 and abs(px[x, y][1] - gg) < 14 and abs(px[x, y][2] - b) < 16)
     return hits / (g.width * g.height)
 
 
-def has_label(path: Path) -> bool:
+def has_label(path: Path, paper_rgb: tuple[int, int, int] = PAPER_RGB) -> bool:
     with Image.open(path) as im:
-        return paper_fraction(im) > 0.015
+        return paper_fraction(im, paper_rgb) > 0.015
 def _sharpness(img: Image.Image) -> float:
     g = img.convert("L").resize((320, int(320 * img.height / img.width)))
     return ImageStat.Stat(g.filter(ImageFilter.FIND_EDGES)).var[0]
 
 
-def extract_frames(video: Path, out_dir: Path, n: int = 12) -> list[dict]:
+def extract_frames(video: Path, out_dir: Path, n: int = 12, paper_rgb: tuple[int, int, int] = PAPER_RGB) -> list[dict]:
     """Wyciąga n klatek równomiernie (pomijając 5% z początku i końca) + robi stykówkę."""
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("frame_*.jpg"):
@@ -95,7 +106,7 @@ def extract_frames(video: Path, out_dir: Path, n: int = 12) -> list[dict]:
         )
         with Image.open(f) as im:
             frames.append({"index": i, "time_s": round(t, 2), "file": f, "sharpness": round(_sharpness(im), 1),
-                           "has_label": paper_fraction(im) > 0.015})
+                           "has_label": paper_fraction(im, paper_rgb) > 0.015})
     _contact_sheet(frames, out_dir / "contact_sheet.jpg")
     return frames
 

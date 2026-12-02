@@ -1,4 +1,4 @@
-"""Miniatury w stylu ustna.ai: kremowe etykiety z poszarpanego papieru na kadrze 9:16.
+"""Miniatury marek (ustna.ai, wytlumacz.to): etykiety z poszarpanego papieru na kadrze 9:16.
 
 Składnia tekstu:
   |        nowa linia
@@ -27,6 +27,23 @@ RED = (165, 47, 41)
 FONT = ROOT / "assets/fonts/PlayfairDisplay-Bold.ttf"
 SS = 2  # supersampling etykiet
 TRACKING = 0.035  # rozstrzelenie liter (ułamek rozmiaru fontu), jak w oryginalnych miniaturach
+LOGO_TEXT = "ustna.ai"
+
+
+def _rgb(hex_: str) -> tuple[int, int, int]:
+    h = hex_.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def apply_style(style) -> None:
+    """Ustawia kolory/font/logo marki z config (brands.<marka>.style). Odmawia, gdy styl nieuzupełniony."""
+    global PAPER, INK, RED, FONT, LOGO_TEXT
+    if not isinstance(style, dict):
+        raise SystemExit("Ta marka nie ma jeszcze stylu miniatur (brands.<marka>.style w config/channel.yaml) — "
+                         "potrzebne logo i kolory.")
+    PAPER, INK, RED = _rgb(style["paper"]), _rgb(style["ink"]), _rgb(style["accent"])
+    FONT = ROOT / style.get("font", "assets/fonts/PlayfairDisplay-Bold.ttf")
+    LOGO_TEXT = style.get("logo_text", LOGO_TEXT)
 
 
 def _seg_len(f: ImageFont.FreeTypeFont, s: str) -> float:
@@ -169,7 +186,7 @@ def draw_logo(canvas: Image.Image, cy: int, logo_path: Path | None) -> None:
     # zastępczo: napis (do czasu otrzymania pliku z logo)
     f = _font(72)
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    ImageDraw.Draw(layer).text((W / 2, cy), "ustna.ai", font=f, fill=(250, 246, 238, 255), anchor="mm")
+    ImageDraw.Draw(layer).text((W / 2, cy), LOGO_TEXT, font=f, fill=(250, 246, 238, 255), anchor="mm")
     sh = layer.split()[3].filter(ImageFilter.GaussianBlur(4)).point(lambda v: v * 140 // 255)
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     shadow.paste((0, 0, 0, 255), (2, 3), sh)

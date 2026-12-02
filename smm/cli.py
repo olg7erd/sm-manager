@@ -1,6 +1,6 @@
 """sm-manager — przygotowanie, akceptacja i publikacja filmów.
 
-  python -m smm.cli new <slug> --source <plik|URL> [--notes "..."]
+  python -m smm.cli new <slug> --brand ustna|wytlumacz --source <plik|URL> [--notes "..."]
   python -m smm.cli frames <slug> [-n 12]
   python -m smm.cli thumb <slug> --frame N --text "..." [--name v1] [--position left|right|bottom] [--highlight SŁOWO] [--select]
   python -m smm.cli cover <slug> --frame N --text "..."
@@ -9,7 +9,8 @@
   python -m smm.cli schedule <slug> --at "2026-12-10 18:00"   # termin TYLKO od użytkownika
   python -m smm.cli approve <slug> --hash <hash z podglądu>     # TYLKO po akceptacji użytkownika
   python -m smm.cli publish <slug> [--platform youtube] [--dry-run]
-  python -m smm.cli drive init|tree|inbox
+  python -m smm.cli verify <slug>                              # po wysyłce: jakość i etykieta AI na YouTube
+  python -m smm.cli drive init|tree|inbox --brand ustna|wytlumacz
   python -m smm.cli drive file <file_id> --slug <slug> --type film|miniatura|stories
   python -m smm.cli drive push <slug>                          # miniatury → Dysk
   python -m smm.cli status
@@ -24,11 +25,16 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import brand, media, preview
-from .store import MEDIA, ROOT, Video, all_videos, load_config
+from .store import MEDIA, ROOT, Video, all_videos, brands, load_config, quality_issues
+
+
+def _paper(v: Video):
+    st = v.config().get("style")
+    return brand._rgb(st["paper"]) if isinstance(st, dict) else media.PAPER_RGB
 
 
 def cmd_new(a):
-    cfg = load_config()
+    cfg = load_config(a.brand)
     v = Video(a.slug)
     if v.path.exists():
         raise SystemExit(f"{a.slug} już istnieje")
@@ -36,6 +42,7 @@ def cmd_new(a):
     src = a.source
     if a.drive_id:
         from . import gdrive
+        gdrive.use(a.brand)
         dest = MEDIA / a.slug / (a.filename or "source.mp4")
         print("Pobieram z Dysku Google …")
         gdrive.download(a.drive_id, dest)
@@ -53,8 +60,13 @@ def cmd_new(a):
     info = media.probe(dest)
     footers, tags = cfg.get("footers", {}), cfg.get("default_tags", {})
     hashtags = " ".join(cfg.get("default_hashtags", {}).get("instagram", []))
+    fb_desc = "\n\n" + (footers.get("facebook") or "").strip()
+    disc = (cfg.get("ai_disclosure") or {}).get("facebook")
+    if cfg.get("ai_generated", True) and disc:
+        fb_desc = fb_desc.rstrip() + "\n\n" + disc
     v.data = {
         "slug": a.slug,
+        "brand": a.brand,
         "status": "draft",
         "working_title": a.title or a.slug,
         "notes": a.notes or "",
@@ -66,19 +78,21 @@ def cmd_new(a):
         "platforms": {
             "youtube": {"enabled": True, "title": "", "description": "\n\n" + (footers.get("youtube") or "").strip(),
                         "tags": list(tags.get("youtube", []))},
-            "facebook": {"enabled": True, "title": "", "description": "\n\n" + (footers.get("facebook") or "").strip()},
+            "facebook": {"enabled": True, "title": "", "description": fb_desc},
             "instagram": {"enabled": True, "caption": ("\n\n" + hashtags).rstrip(), "share_to_feed": True},
         },
         "results": {},
     }
     v.save()
     print(json.dumps(info, indent=2))
-    print(f"Utworzono {v.path.relative_to(ROOT)}")
+    for q in quality_issues(dest, cfg):
+        print(q)
+    print(f"Utworzono {v.path.relative_to(ROOT)} (marka: {a.brand})")
 
 
 def cmd_frames(a):
     v = Video(a.slug)
-    frames = media.extract_frames(v.video_file, v.media_dir / "frames", a.n)
+    frames = media.extract_frames(v.video_file, v.media_dir / "frames", a.n, paper_rgb=_paper(v))
     for f in frames:
         print(f"#{f['index']:2d}  t={f['time_s']:7.2f}s  ostrość={f['sharpness']}"
               f"{'  ← ma już napis w kadrze' if f['has_label'] else ''}")
@@ -105,7 +119,7 @@ def cmd_thumb(a):
     v = Video(a.slug)
     frame, t = _frame(v, a.frame, a.at)
     dest = v.dir / "thumbnails" / f"{a.name}.jpg"
-    media.compose_thumbnail(frame, a.text, dest, load_config(), position=a.position,
+    media.compose_thumbnail(frame, a.text, dest, v.config(), position=a.position,
                             focus_x=a.focus, highlight=a.highlight)
     if a.select:
         v.data["thumbnail"] = str(dest.relative_to(v.dir))
@@ -118,7 +132,7 @@ def cmd_cover(a):
     v = Video(a.slug)
     frame, _ = _frame(v, a.frame, a.at)
     dest = v.dir / "thumbnails" / "cover_ig.jpg"
-    media.compose_thumbnail(frame, a.text, dest, load_config(), size=(1080, 1920),
+    media.compose_thumbnail(frame, a.text, dest, v.config(), size=(1080, 1920),
                             position="center", focus_x=a.focus, highlight=a.highlight)
     v.data["cover"] = str(dest.relative_to(v.dir))
     v.save()
@@ -127,15 +141,17 @@ def cmd_cover(a):
 
 def cmd_brand(a):
     v = Video(a.slug)
+    style = v.config().get("style")
+    brand.apply_style(style)
     frame, t = _frame(v, a.frame, a.at)
-    if media.has_label(frame) and not a.force:
+    if media.has_label(frame, _paper(v)) and not a.force:
         raise SystemExit("Ten kadr ma już wypalony napis — miniatura miałaby tekst dwa razy. Wybierz inny kadr "
                          "(--frame/--at) albo --force, jeśli to pewne, że etykieta zostanie przykryta.")
     norm = lambda x: "".join(ch for ch in (x or "").lower() if ch.isalnum())
     if a.template == "combo" and norm(a.hook) == norm(a.title):
         raise SystemExit("Pytanie i tytuł są takie same — użyj szablonu new (tekst tylko raz).")
     dest = v.dir / "thumbnails" / f"{a.name}.jpg"
-    logo = ROOT / a.logo if a.logo else (ROOT / "assets/logo.png")
+    logo = ROOT / (a.logo or style.get("logo") or "assets/logo.png")
     brand.render(a.template, frame, dest, hook=a.hook, title=a.title, pos=a.pos, seed=a.seed,
                  logo=logo, focus_x=a.focus, show_logo=False if a.no_logo else None)
     if a.select:
@@ -180,7 +196,7 @@ def cmd_schedule(a):
     if a.clear:
         v.data["publish_at"] = None
     else:
-        tz = ZoneInfo(load_config().get("timezone", "Europe/Warsaw"))
+        tz = ZoneInfo(v.config().get("timezone", "Europe/Warsaw"))
         dt = datetime.fromisoformat(a.at)
         dt = dt.replace(tzinfo=tz) if dt.tzinfo is None else dt
         v.data["publish_at"] = dt.isoformat()
@@ -197,6 +213,7 @@ def cmd_publish(a):
     if not v.data.get("publish_at") and not a.now and not a.dry_run:
         raise SystemExit("ODMOWA: brak terminu. Ustaw termin podany przez użytkownika (schedule) "
                          "albo użyj --now, jeśli użytkownik kazał publikować od razu.")
+    print(f"Marka: {v.brand} ({v.config().get('channel_name')}) · oznaczenie AI: {'tak' if v.ai_generated() else 'NIE'}")
     targets = [a.platform] if a.platform else v.enabled_platforms()
     results = v.data.setdefault("results", {})
     fns = {"youtube": youtube.publish, "facebook": meta.publish_facebook,
@@ -222,8 +239,21 @@ def cmd_publish(a):
             v.save()
 
 
+def cmd_verify(a):
+    from .platforms import youtube
+    v = Video(a.slug)
+    print(json.dumps(youtube.verify(v), indent=2, ensure_ascii=False))
+
+
 def cmd_drive(a):
     from . import gdrive
+    b = Video(a.slug).brand if a.slug else a.brand
+    if not b:
+        raise SystemExit("Podaj markę: --brand " + "|".join(brands()))
+    if a.slug and a.brand and a.brand != b:
+        raise SystemExit(f"Film {a.slug} należy do marki {b}, nie {a.brand}")
+    gdrive.use(b)
+    print(f"[Dysk: {b}]")
     if a.action == "init":
         print(json.dumps(gdrive.ensure_structure(), indent=2))
     elif a.action == "tree":
@@ -259,7 +289,7 @@ def cmd_status(a):
         res = v.data.get("results", {})
         plat = ", ".join(f"{p}{'✓' if res.get(p, {}).get('id') else ('⏳' if res.get(p, {}).get('pending') else '')}"
                          for p in v.enabled_platforms())
-        print(f"{v.slug:40s} {v.data.get('status'):10s} {appr:24s} {v.data.get('publish_at') or 'termin: —':25s}  [{plat}]")
+        print(f"{v.data.get('brand', '?'):10s} {v.slug:40s} {v.data.get('status'):10s} {appr:24s} {v.data.get('publish_at') or 'termin: —':25s}  [{plat}]")
 
 
 def main():
@@ -267,6 +297,7 @@ def main():
     sp = ap.add_subparsers(dest="cmd", required=True)
 
     p = sp.add_parser("new"); p.add_argument("slug"); p.add_argument("--source", default="")
+    p.add_argument("--brand", required=True, choices=brands())
     p.add_argument("--drive-id", help="ID pliku na Dysku Google (zamiast --source)")
     p.add_argument("--notes"); p.add_argument("--title"); p.add_argument("--filename"); p.set_defaults(fn=cmd_new)
     p = sp.add_parser("frames"); p.add_argument("slug"); p.add_argument("-n", type=int, default=12); p.set_defaults(fn=cmd_frames)
@@ -279,7 +310,7 @@ def main():
             p.add_argument("--name", default="v1"); p.add_argument("--position", default="left", choices=["left", "right", "bottom"])
             p.add_argument("--select", action="store_true")
         p.set_defaults(fn=fn)
-    p = sp.add_parser("brand", help="miniatura w stylu ustna.ai (9:16)"); p.add_argument("slug")
+    p = sp.add_parser("brand", help="miniatura w stylu marki (9:16)"); p.add_argument("slug")
     p.add_argument("--template", default="hook", choices=["hook", "new", "combo"])
     p.add_argument("--frame", type=int, default=0); p.add_argument("--at", type=float)
     p.add_argument("--hook", help="pytanie/cytat; | = nowa linia, *słowo* = czerwone, +linia = większa")
@@ -298,7 +329,9 @@ def main():
     p.add_argument("--clear", action="store_true"); p.set_defaults(fn=cmd_schedule)
     p = sp.add_parser("drive"); p.add_argument("action", choices=["init", "tree", "inbox", "file", "archive", "push"])
     p.add_argument("file_id", nargs="?"); p.add_argument("--slug"); p.add_argument("--rename")
-    p.add_argument("--type", choices=["film", "miniatura", "stories"]); p.set_defaults(fn=cmd_drive)
+    p.add_argument("--type", choices=["film", "miniatura", "stories"]); p.add_argument("--brand", choices=brands())
+    p.set_defaults(fn=cmd_drive)
+    p = sp.add_parser("verify"); p.add_argument("slug"); p.set_defaults(fn=cmd_verify)
     p = sp.add_parser("status"); p.set_defaults(fn=cmd_status)
 
     a = ap.parse_args()

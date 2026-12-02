@@ -17,8 +17,32 @@ STATUSES = ["draft", "approved", "scheduled", "published"]
 PLATFORMS = ["youtube", "facebook", "instagram"]
 
 
-def load_config() -> dict:
-    return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+def _merge(a: dict, b: dict) -> dict:
+    out = dict(a)
+    for k, v in (b or {}).items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def brands() -> list[str]:
+    return list((yaml.safe_load(CONFIG.read_text(encoding="utf-8")).get("brands") or {}).keys())
+
+
+def load_config(brand: str | None = None) -> dict:
+    """Konfiguracja wspólna; z `brand` — scalona z sekcją brands.<brand> (cfg["brand"] = nazwa marki)."""
+    raw = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    all_brands = raw.pop("brands", {}) or {}
+    if brand is None:
+        return raw
+    if brand not in all_brands:
+        raise SystemExit(f"Nieznana marka „{brand}”. Dostępne: {', '.join(all_brands)}")
+    cfg = _merge(raw, all_brands[brand])
+    cfg["brand"] = brand
+    return cfg
+
+
+def is_todo(v) -> bool:
+    return v in (None, "", "TODO") or (isinstance(v, str) and v.strip().upper().startswith("TODO"))
 
 
 class Video:
@@ -28,6 +52,20 @@ class Video:
         self.path = self.dir / "video.yaml"
         self.approval_path = self.dir / "approval.json"
         self.data: dict = yaml.safe_load(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+
+    @property
+    def brand(self) -> str:
+        b = self.data.get("brand")
+        if not b:
+            raise SystemExit(f"{self.slug}: brak pola `brand` w video.yaml (ustna / wytlumacz)")
+        return b
+
+    def config(self) -> dict:
+        return load_config(self.brand)
+
+    def ai_generated(self) -> bool:
+        v = self.data.get("ai_generated")
+        return bool(self.config().get("ai_generated", True) if v is None else v)
 
     # --- zapis/odczyt -----------------------------------------------------
     def save(self) -> None:
@@ -74,6 +112,8 @@ class Video:
         h = hashlib.sha256()
         # Termin publikacji NIE wchodzi do hasha: akceptujemy treść, a termin podaje użytkownik osobno.
         payload = {
+            "brand": self.data.get("brand"),
+            "ai_generated": self.data.get("ai_generated"),
             "platforms": self.data.get("platforms"),
             "source": self.data.get("source", {}).get("url") or "",
         }
@@ -118,9 +158,15 @@ class Video:
         err = lambda m: out.append("BŁĄD: " + m)
         warn = lambda m: out.append("Uwaga: " + m)
 
+        try:
+            cfg = self.config()
+        except SystemExit as e:
+            return ["BŁĄD: " + str(e)]
         vf = self.video_file
         if not vf or not vf.exists():
             err("brak pliku wideo (source.file)")
+        else:
+            out += quality_issues(vf, cfg)
         if not self.enabled_platforms():
             err("żadna platforma nie jest włączona")
         try:
@@ -134,6 +180,8 @@ class Video:
         p = self.data.get("platforms", {})
         yt = p.get("youtube", {})
         if yt.get("enabled"):
+            if is_todo(cfg.get("youtube", {}).get("channel_id")):
+                err(f"YouTube: marka {self.brand} nie ma ustawionego youtube.channel_id")
             t, d = yt.get("title", ""), yt.get("description", "")
             if not t: err("YouTube: brak tytułu")
             if len(t) > 100: err(f"YouTube: tytuł ma {len(t)} znaków (max 100)")
@@ -147,17 +195,48 @@ class Video:
                 err("YouTube: miniatura > 2 MB")
         fb = p.get("facebook", {})
         if fb.get("enabled"):
+            if is_todo(cfg.get("meta", {}).get("facebook_page_id")):
+                err(f"Facebook: marka {self.brand} nie ma ustawionego meta.facebook_page_id")
             if not fb.get("description"): warn("Facebook: pusty opis")
+            disc = (cfg.get("ai_disclosure") or {}).get("facebook")
+            if self.ai_generated() and disc and disc not in fb.get("description", ""):
+                err(f"Facebook: brak oznaczenia AI w opisie („{disc}”) — API FB nie ma etykiety AI")
             if pa and pa > now + timedelta(days=75):
                 err("Facebook: publikację można zaplanować najwyżej ~75 dni do przodu")
         ig = p.get("instagram", {})
         if ig.get("enabled"):
+            if is_todo(cfg.get("meta", {}).get("instagram_user_id")):
+                err(f"Instagram: marka {self.brand} nie ma ustawionego meta.instagram_user_id")
             c = ig.get("caption", "")
             if len(c) > 2200: err(f"Instagram: opis ma {len(c)} znaków (max 2200)")
             if c.count("#") > 30: err("Instagram: więcej niż 30 hashtagów")
             if not self.cover or not self.cover.exists():
                 warn("Instagram: brak okładki 9:16 (zostanie użyta klatka z filmu)")
         return out
+
+
+def quality_issues(path: Path, cfg: dict) -> list[str]:
+    """Ostrzeżenia o jakości pliku: wysyłamy oryginał bez przekodowania, więc musi być dobry u źródła."""
+    from .media import probe
+    q = cfg.get("quality") or {}
+    try:
+        i = probe(path)
+    except Exception as e:  # noqa: BLE001
+        return [f"BŁĄD: nie da się odczytać pliku wideo ({e})"]
+    out = []
+    short = min(i["width"], i["height"])
+    if short < q.get("min_short_side", 1080):
+        out.append(f"Uwaga: JAKOŚĆ — rozdzielczość {i['width']}×{i['height']} (< {q.get('min_short_side', 1080)}p). "
+                   "Poproś o oryginalny eksport.")
+    mbps = i.get("bitrate_mbps")
+    if mbps and short >= 1080 and mbps < q.get("min_bitrate_mbps", 4):
+        out.append(f"Uwaga: JAKOŚĆ — bitrate {mbps} Mb/s, plik wygląda na przekompresowany "
+                   "(np. przeszedł przez komunikator). Poproś o oryginał.")
+    if i.get("fps") and i["fps"] > q.get("max_fps", 60) + 0.5:
+        out.append(f"Uwaga: JAKOŚĆ — {i['fps']} kl./s (platformy przyjmują do {q.get('max_fps', 60)}).")
+    if q.get("codecs") and i.get("codec") not in q["codecs"]:
+        out.append(f"Uwaga: JAKOŚĆ — kodek {i.get('codec')} (zalecane: {', '.join(q['codecs'])}).")
+    return out
 
 
 def all_videos() -> list[Video]:

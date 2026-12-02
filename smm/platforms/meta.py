@@ -1,7 +1,11 @@
 """Facebook (strona) i Instagram (Reels) przez Graph API.
 
-Wymaga: meta.page_token — długoterminowy token strony z uprawnieniami
+Wymaga: meta.page_token (osobny dla każdej marki) — długoterminowy token strony z uprawnieniami
 pages_manage_posts, pages_read_engagement, instagram_basic, instagram_content_publish.
+Przed wysyłką sprawdzamy, że token należy do strony i konta IG z configu marki.
+
+Oznaczenie AI: Instagram — parametr is_ai_generated (etykieta „Informacje o AI”);
+Facebook — API strony nie ma takiego pola, więc dopisek w opisie (wymusza walidacja w store.py).
 
 Facebook: natywne planowanie (published=false + scheduled_publish_time).
 Instagram: API NIE ma planowania — publikujemy dokładnie o czasie (zadanie zaplanowane).
@@ -15,12 +19,36 @@ from datetime import datetime, timezone
 import requests
 
 from . import cred
-from ..store import Video, load_config
+from ..store import Video, is_todo
 
 
-def _cfg():
-    m = load_config()["meta"]
+def _cfg(v: Video):
+    m = v.config()["meta"]
+    for k in ("facebook_page_id", "instagram_user_id"):
+        if is_todo(m.get(k)):
+            raise SystemExit(f"ODMOWA: marka {v.brand} nie ma meta.{k} w config/channel.yaml")
     return m, f"https://graph.facebook.com/{m['graph_api_version']}"
+
+
+def _token(v: Video) -> str:
+    return cred("meta", "page_token", v.brand)
+
+
+def check_account(v: Video, instagram: bool = False) -> None:
+    """Token marki musi należeć do strony (i konta IG) z configu tej marki — inaczej nic nie wysyłamy."""
+    m, base = _cfg(v)
+    tok = _token(v)
+    me = _check(requests.get(f"{base}/me", params={"fields": "id,name", "access_token": tok}, timeout=30))
+    if str(me.get("id")) != str(m["facebook_page_id"]):
+        raise SystemExit(f"ODMOWA: token marki {v.brand} należy do strony {me.get('name')} ({me.get('id')}), "
+                         f"a oczekiwano {m['facebook_page_id']}. Nic nie wysłano.")
+    if instagram:
+        pg = _check(requests.get(f"{base}/{m['facebook_page_id']}",
+                                 params={"fields": "instagram_business_account", "access_token": tok}, timeout=30))
+        ig = (pg.get("instagram_business_account") or {}).get("id")
+        if str(ig) != str(m["instagram_user_id"]):
+            raise SystemExit(f"ODMOWA: strona marki {v.brand} ma podpięte IG {ig}, a oczekiwano "
+                             f"{m['instagram_user_id']}. Nic nie wysłano.")
 
 
 def _check(r: requests.Response) -> dict:
@@ -35,7 +63,7 @@ def _check(r: requests.Response) -> dict:
 
 # --- Facebook ----------------------------------------------------------------
 def publish_facebook(v: Video, dry_run: bool = False) -> dict:
-    m, _ = _cfg()
+    m, _ = _cfg(v)
     fb = v.data["platforms"]["facebook"]
     pa = v.publish_at()
     fields = {"title": fb.get("title", ""), "description": fb.get("description", "")}
@@ -45,12 +73,13 @@ def publish_facebook(v: Video, dry_run: bool = False) -> dict:
         fields["published"] = "true"
     if dry_run:
         return {"dry_run": True, "request": fields}
+    check_account(v)
     url = f"https://graph-video.facebook.com/{m['graph_api_version']}/{m['facebook_page_id']}/videos"
     files = {"source": (v.video_file.name, open(v.video_file, "rb"), "video/mp4")}
     if v.thumbnail:
         files["thumb"] = (v.thumbnail.name, open(v.thumbnail, "rb"), "image/jpeg")
     try:
-        j = _check(requests.post(url, data={**fields, "access_token": cred("meta", "page_token")},
+        j = _check(requests.post(url, data={**fields, "access_token": _token(v)},
                                  files=files, timeout=3600))
     finally:
         for f in files.values():
@@ -61,12 +90,14 @@ def publish_facebook(v: Video, dry_run: bool = False) -> dict:
 
 # --- Instagram ---------------------------------------------------------------
 def publish_instagram(v: Video, dry_run: bool = False, now: bool = False) -> dict:
-    m, base = _cfg()
+    m, base = _cfg(v)
     ig = v.data["platforms"]["instagram"]
     pa = v.publish_at()
     t_now = datetime.now(timezone.utc)
     params = {"media_type": "REELS", "upload_type": "resumable", "caption": ig.get("caption", ""),
               "share_to_feed": "true" if ig.get("share_to_feed", True) else "false"}
+    if v.ai_generated():
+        params["is_ai_generated"] = "true"
     if ig.get("cover_url"):
         params["cover_url"] = ig["cover_url"]
     elif v.data.get("thumbnail_frame_time_s") is not None:
@@ -77,7 +108,8 @@ def publish_instagram(v: Video, dry_run: bool = False, now: bool = False) -> dic
         return {"pending": True, "due": pa.isoformat(),
                 "note": "Instagram nie wspiera planowania przez API — opublikuj o czasie (zadanie zaplanowane)."}
 
-    token = cred("meta", "page_token")
+    check_account(v, instagram=True)
+    token = _token(v)
     c = _check(requests.post(f"{base}/{m['instagram_user_id']}/media", data={**params, "access_token": token}, timeout=60))
     cid = c["id"]
     size = os.path.getsize(v.video_file)
