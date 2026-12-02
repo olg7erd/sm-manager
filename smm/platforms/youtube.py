@@ -122,7 +122,14 @@ def publish(v: Video, dry_run: bool = False) -> dict:
                           data=v.thumbnail.read_bytes(), timeout=120)
         result["thumbnail"] = "ok" if t.ok else f"błąd {t.status_code}: {t.text[:300]}"
     if v.ai_generated() and not video["status"].get("containsSyntheticMedia"):
-        result["warning_ai"] = "YouTube nie potwierdził oznaczenia AI — ustaw je ręcznie w Studio."
+        # przy wysyłce YouTube potrafi pominąć to pole → ustawiamy je osobnym zapisem statusu
+        st = requests.get(f"{API}/videos", params={"part": "status", "id": vid}, headers=auth,
+                          timeout=30).json()["items"][0]["status"]
+        st["containsSyntheticMedia"] = True
+        u = requests.put(f"{API}/videos", params={"part": "status"}, json={"id": vid, "status": st},
+                         headers={**auth, "Content-Type": "application/json"}, timeout=60)
+        if not (u.ok and u.json().get("status", {}).get("containsSyntheticMedia")):
+            result["warning_ai"] = "YouTube nie potwierdził oznaczenia AI — ustaw je ręcznie w Studio."
     if body["status"].get("publishAt") and not video["status"].get("publishAt"):
         result["warning"] = ("YouTube nie przyjął publishAt — prawdopodobnie projekt API nie przeszedł audytu "
                              "i film jest zablokowany jako prywatny.")
