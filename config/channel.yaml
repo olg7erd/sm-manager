@@ -9,11 +9,11 @@ timezone: Europe/Warsaw
 
 # Wszystkie filmy obu marek są generowane przez AI → oznaczamy je na platformach:
 #   YouTube: status.containsSyntheticMedia, Instagram: is_ai_generated,
-#   Facebook: API nie ma takiego pola → dopisek w opisie (ai_disclosure.facebook).
+#   Facebook: API stron nie ma takiego ustawienia. Decyzja użytkownika (2026-12-02): BEZ dopisku w opisie.
 # Pojedynczy film może to nadpisać w video.yaml (ai_generated: false) — tylko na polecenie użytkownika.
 ai_generated: true
 ai_disclosure:
-  facebook: "🤖 Film powstał z użyciem AI."
+  facebook: ""   # celowo puste — żadnych dopisków o AI w opisach
 
 # Kontrola jakości pliku przed wysyłką (ostrzeżenia w podglądzie).
 quality:

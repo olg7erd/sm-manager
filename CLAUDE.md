@@ -10,8 +10,10 @@ Nie zgaduję marki — jeśli nie wiem, czyj to film, pytam. Kod odmawia wysyłk
 do innego kanału/strony niż w configu marki.
 
 ## AI i jakość
-- Wszystkie filmy obu marek są generowane przez AI → zawsze oznaczone (YT, IG automatycznie;
-  FB: dopisek z `ai_disclosure.facebook` w opisie — walidacja pilnuje). Nie wyłączam bez polecenia.
+- Wszystkie filmy obu marek są generowane przez AI → zawsze oznaczone w USTAWIENIACH platformy
+  (YouTube: treść syntetyczna, Instagram: „Informacje o AI” — kod robi to automatycznie).
+  Żadnych dopisków o AI w opisach/tytułach (także na FB, którego API nie ma takiego ustawienia).
+  Nie wyłączam oznaczenia bez polecenia.
 - Wysyłam oryginalny plik bez przekodowania. Ostrzeżenia „JAKOŚĆ” w podglądzie zgłaszam
   użytkownikowi i proszę o oryginał. Po wysyłce na YouTube: `verify <slug>` (gdy przetwarzanie
   się skończy) i raportuję rozdzielczość + etykietę AI.
@@ -52,7 +54,7 @@ do innego kanału/strony niż w configu marki.
    w zaznaczonym miejscu i z udostępnieniem na Facebooka. Story nie publikuję przez API.
 4. Piszę teksty bezpośrednio w `videos/<slug>/video.yaml`: tytuł/opis/tagi YT, tytuł/opis FB,
    caption IG (krótszy, hashtagi). Styl i stopki z `config/channel.yaml`.
-   - Opis FB: zawsze JEDNO zdanie (bez rozpisywania) + hashtagi + obowiązkowy dopisek AI.
+   - Opis FB: zawsze JEDNO zdanie (bez rozpisywania) + hashtagi.
 5. `drive push <slug>` — miniatury lądują na Dysku w `RRRR-MM-DD – temat/miniatury/`.
    `preview <slug>` → wysyłam użytkownikowi `videos/<slug>/preview.html` (SendUserFile, render)
    i podaję hash wersji. Czekam.

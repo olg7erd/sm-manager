@@ -5,7 +5,7 @@ pages_manage_posts, pages_read_engagement, instagram_basic, instagram_content_pu
 Przed wysyłką sprawdzamy, że token należy do strony i konta IG z configu marki.
 
 Oznaczenie AI: Instagram — parametr is_ai_generated (etykieta „Informacje o AI”);
-Facebook — API strony nie ma takiego pola, więc dopisek w opisie (wymusza walidacja w store.py).
+Facebook — API strony nie ma takiego pola; decyzja użytkownika: bez dopisku w opisie.
 
 Facebook: natywne planowanie (published=false + scheduled_publish_time).
 Instagram: API NIE ma planowania — publikujemy dokładnie o czasie (zadanie zaplanowane).
