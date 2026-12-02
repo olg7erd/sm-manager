@@ -18,9 +18,9 @@ source:
     bitrate_mbps: 26.3
     pix_fmt: yuvj420p
 publish_at: null
-thumbnail: thumbnails/v1.jpg
+thumbnail: thumbnails/v6.jpg
 thumbnail_frame_time_s: 13.65
-cover: thumbnails/v1.jpg
+cover: thumbnails/v6.jpg
 platforms:
   youtube:
     enabled: true
