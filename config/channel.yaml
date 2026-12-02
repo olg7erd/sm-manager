@@ -1,6 +1,6 @@
 # Globalne ustawienia kanału. Uzupełnij pola oznaczone TODO.
 
-channel_name: "TODO: nazwa kanału"
+channel_name: "ustna.ai"
 language: pl
 timezone: Europe/Warsaw
 
@@ -22,7 +22,9 @@ default_tags:
 default_hashtags:
   instagram: []
 
-# Styl miniatur
+# Styl miniatur ustna.ai (pionowe 9:16): smm/brand.py — kremowy papier #ECE0C6,
+# tekst #2A241F, wyróżnienia #A52F29, Playfair Display Bold, logo assets/logo.png.
+# Poniżej ustawienia starego, uniwersalnego generatora 16:9 (polecenie `thumb`).
 thumbnail:
   font: assets/fonts/InterDisplay-Black.otf
   text_color: "#FFFFFF"

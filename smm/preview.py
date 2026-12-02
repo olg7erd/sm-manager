@@ -17,7 +17,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
 .meta{color:var(--muted);margin-bottom:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
 .hash{font:600 15px ui-monospace,monospace;background:var(--bg);padding:2px 8px;border-radius:6px}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .thumbs figure{margin:0}.thumbs img{width:100%;border-radius:8px;display:block;border:3px solid transparent}
 .thumbs .sel img{border-color:var(--ok)}figcaption{font-size:13px;color:var(--muted);margin-top:4px}
 .cover img{max-width:220px}
@@ -71,7 +71,7 @@ def build(v: Video, out: Path) -> Path:
             parts.append(f"<figure class={'sel' if sel else ''}><img src='{_img(p)}'><figcaption>{esc(p.stem)}"
                          f"{' — wybrana' if sel else ''}</figcaption></figure>")
         parts.append("</div>")
-        if v.cover and v.cover.exists():
+        if v.cover and v.cover.exists() and v.cover != v.thumbnail:
             parts.append(f"<div class=lbl>Okładka Instagram (9:16)</div><figure class=cover><img src='{_img(v.cover)}'></figure>")
         parts.append("</div>")
 

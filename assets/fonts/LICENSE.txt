@@ -1,2 +1,6 @@
 Inter / Inter Display (https://rsms.me/inter/) by Rasmus Andersson.
 Licensed under the SIL Open Font License, Version 1.1 — https://openfontlicense.org
+
+Playfair Display (https://github.com/clauseggers/Playfair) by Claus Eggers Sørensen.
+Licensed under the SIL Open Font License, Version 1.1. Pliki TTF złożone z podzbiorów latin + latin-ext
+z pakietu @fontsource/playfair-display 5.1.1.

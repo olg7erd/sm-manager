@@ -16,8 +16,16 @@ Rozmawiamy po polsku.
 ## Proces dla każdego filmu
 1. `python -m smm.cli new <slug> --source <plik|link> --notes "..."` (slug: `RRRR-MM-DD-krotki-temat`)
 2. `frames <slug>` → oglądam stykówkę `media/<slug>/frames/contact_sheet.jpg`, wybieram kadry.
-3. `thumb` (2–3 warianty, `--select` dla faworyta) i `cover` (okładka 9:16 na IG).
-   Sprawdzam każdą miniaturę wzrokowo (Read) zanim pokażę.
+3. Miniatury w stylu ustna.ai: `brand` (pionowe 9:16; ten sam obraz = miniatura YT/FB i okładka IG).
+   Robię 2–3 warianty, `--select` dla faworyta. Każdy sprawdzam wzrokowo (Read), zanim pokażę.
+   - `hook` — duża etykieta z pytaniem/cytatem + logo (`--pos top` nad postacią, `low` pod nią),
+     np. `--hook "Chcesz być|+*bogaty?*"`, `--hook "„Złoty róg to|*prezent ślubny”*"`.
+   - `new` — „Nowy film” + tytuł, np. `--title "Detektor kontra *Dziady*"`.
+   - `combo` — pytanie w paskach u góry + „Nowy film” z tytułem na dole.
+   - Składnia: `|` nowa linia, `*…*` czerwone (1–2 kluczowe słowa), `+` na początku linii = większa.
+   - Etykieta nie może zasłaniać twarzy postaci ani kluczowych rekwizytów — dobieram kadr i `--pos`.
+   - Logo: `assets/logo.png` (białe, przezroczyste tło); bez pliku rysuje się zastępczy napis.
+   `thumb`/`cover` to stary, uniwersalny generator 16:9 — tylko dla filmów poziomych.
 4. Piszę teksty bezpośrednio w `videos/<slug>/video.yaml`: tytuł/opis/tagi YT, tytuł/opis FB,
    caption IG (krótszy, hashtagi). Styl i stopki z `config/channel.yaml`.
 5. `preview <slug>` → wysyłam użytkownikowi `videos/<slug>/preview.html` (SendUserFile, render)

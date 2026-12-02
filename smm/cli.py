@@ -4,6 +4,7 @@
   python -m smm.cli frames <slug> [-n 12]
   python -m smm.cli thumb <slug> --frame N --text "..." [--name v1] [--position left|right|bottom] [--highlight SŁOWO] [--select]
   python -m smm.cli cover <slug> --frame N --text "..."
+  python -m smm.cli brand <slug> --template hook|new|combo --frame N --hook "Chcesz być|+*bogaty?*" [--title ...] [--select]
   python -m smm.cli preview <slug>
   python -m smm.cli approve <slug> --hash <hash z podglądu>     # TYLKO po akceptacji użytkownika
   python -m smm.cli publish <slug> [--platform youtube] [--dry-run]
@@ -18,7 +19,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import media, preview
+from . import brand, media, preview
 from .store import MEDIA, ROOT, Video, all_videos, load_config
 
 
@@ -129,12 +130,30 @@ def cmd_cover(a):
     print(dest)
 
 
+def cmd_brand(a):
+    v = Video(a.slug)
+    frame, t = _frame(v, a.frame, a.at)
+    dest = v.dir / "thumbnails" / f"{a.name}.jpg"
+    logo = ROOT / a.logo if a.logo else (ROOT / "assets/logo.png")
+    brand.render(a.template, frame, dest, hook=a.hook, title=a.title, pos=a.pos, seed=a.seed,
+                 logo=logo, focus_x=a.focus, show_logo=False if a.no_logo else None)
+    if a.select:
+        rel = str(dest.relative_to(v.dir))
+        v.data["thumbnail"] = rel
+        v.data["cover"] = rel          # 9:16 — ten sam obraz jako okładka Reelsa
+        v.data["thumbnail_frame_time_s"] = t
+        v.save()
+    print(dest)
+
+
 def cmd_select(a):
     v = Video(a.slug)
     p = v.dir / "thumbnails" / f"{a.name}.jpg"
     if not p.exists():
         raise SystemExit(f"Brak {p}")
     v.data["thumbnail"] = str(p.relative_to(v.dir))
+    if v.data.get("source", {}).get("info", {}).get("vertical"):
+        v.data["cover"] = v.data["thumbnail"]
     v.save()
     print(f"Wybrana miniatura: {p.name}")
 
@@ -208,6 +227,14 @@ def main():
             p.add_argument("--name", default="v1"); p.add_argument("--position", default="left", choices=["left", "right", "bottom"])
             p.add_argument("--select", action="store_true")
         p.set_defaults(fn=fn)
+    p = sp.add_parser("brand", help="miniatura w stylu ustna.ai (9:16)"); p.add_argument("slug")
+    p.add_argument("--template", default="hook", choices=["hook", "new", "combo"])
+    p.add_argument("--frame", type=int, default=0); p.add_argument("--at", type=float)
+    p.add_argument("--hook", help="pytanie/cytat; | = nowa linia, *słowo* = czerwone, +linia = większa")
+    p.add_argument("--title", help="tytuł do etykiety pod „Nowy film”")
+    p.add_argument("--pos", default="top", choices=["top", "low"]); p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--focus", type=float, default=0.5); p.add_argument("--logo"); p.add_argument("--no-logo", action="store_true")
+    p.add_argument("--name", default="v1"); p.add_argument("--select", action="store_true"); p.set_defaults(fn=cmd_brand)
     p = sp.add_parser("select"); p.add_argument("slug"); p.add_argument("name"); p.set_defaults(fn=cmd_select)
     p = sp.add_parser("preview"); p.add_argument("slug"); p.set_defaults(fn=cmd_preview)
     p = sp.add_parser("approve"); p.add_argument("slug"); p.add_argument("--hash", required=True); p.set_defaults(fn=cmd_approve)
