@@ -1,6 +1,6 @@
 slug: 2026-12-02-makbet
 brand: ustna
-status: draft
+status: scheduled
 working_title: Detektor kontra Makbet
 notes: 'Po czym poznać, że ktoś nie czytał Makbeta: las Birnam idzie (akt V, sc. 4–5), duch Banka na uczcie,
   Lady Makbet lunatykuje (akt V, sc. 1).'
@@ -76,4 +76,19 @@ story:
     y0: 1409
     x1: 820
     y1: 1549
-results: {}
+results:
+  youtube:
+    id: wed0hj4KZN0
+    url: https://youtu.be/wed0hj4KZN0
+    studio: https://studio.youtube.com/video/wed0hj4KZN0/edit
+    privacy: public
+    publish_at: null
+    thumbnail: ok
+    ai_label: potwierdzone przy zapisie
+  facebook:
+    id: '1671990904328697'
+    url: https://www.facebook.com/1418566151329381/videos/1671990904328697
+    scheduled_for: od razu
+  instagram:
+    id: '18207381682330806'
+    url: https://www.instagram.com/reel/DgdWGzvpZG8/
