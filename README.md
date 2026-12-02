@@ -1,0 +1,53 @@
+# sm-manager
+
+Przygotowanie i planowanie publikacji filmów na **YouTube**, **Facebook** i **Instagram (Reels)**
+z obowiązkową akceptacją przed uploadem.
+
+```
+szkic → podgląd (hash wersji) → akceptacja → upload + harmonogram
+```
+
+## Polecenia
+
+```bash
+pip install -r requirements.txt   # + ffmpeg w systemie
+python -m smm.cli new 2026-12-08-temat --source film.mp4 --notes "o czym jest film"
+python -m smm.cli frames 2026-12-08-temat
+python -m smm.cli thumb 2026-12-08-temat --frame 4 --text "Mocny tekst" --highlight Mocny --select
+python -m smm.cli cover 2026-12-08-temat --frame 4 --text "Mocny tekst"
+python -m smm.cli preview 2026-12-08-temat
+python -m smm.cli approve 2026-12-08-temat --hash <hash>
+python -m smm.cli publish 2026-12-08-temat [--dry-run]
+python -m smm.cli status
+```
+
+`publish` odmawia działania, jeśli treść nie jest zatwierdzona albo zmieniła się po akceptacji
+(hash obejmuje teksty, datę, miniatury i sam plik wideo).
+
+## Dane dostępowe
+
+Plik `~/.config/sm-manager/credentials.yaml` (lub zmienne `SMM_YOUTUBE_CLIENT_ID` itd.):
+
+```yaml
+youtube:
+  client_id: ...
+  client_secret: ...
+  refresh_token: ...      # zakresy: youtube.upload, youtube
+meta:
+  page_token: ...         # długoterminowy token strony FB
+```
+
+### YouTube
+Projekt w Google Cloud z włączonym YouTube Data API v3 i klientem OAuth.
+**Uwaga:** dopóki projekt nie przejdzie audytu YouTube API, wszystkie filmy wrzucone przez API
+są wymuszone jako prywatne — planowana publikacja (`publishAt`) nie zadziała.
+
+### Facebook + Instagram
+Konto Instagram firmowe/twórcy połączone ze stroną na Facebooku, aplikacja Meta z uprawnieniami
+`pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`.
+W `config/channel.yaml` uzupełnij `facebook_page_id` i `instagram_user_id`.
+
+- Facebook: natywne planowanie (do ~75 dni w przód), własna miniatura.
+- Instagram: API nie umożliwia planowania — publikacja odbywa się dokładnie o czasie
+  przez zaplanowane zadanie. Okładka: klatka z filmu (`thumb_offset`) lub `cover_url`
+  wskazujący publicznie dostępny obraz.

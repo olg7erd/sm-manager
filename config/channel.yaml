@@ -1,0 +1,41 @@
+# Globalne ustawienia kanału. Uzupełnij pola oznaczone TODO.
+
+channel_name: "TODO: nazwa kanału"
+language: pl
+timezone: Europe/Warsaw
+
+# Stałe sloty publikacji (proponowane domyślnie przy nowym filmie).
+# weekday: 0=pon ... 6=niedz
+publish_slots:
+  - {weekday: 1, time: "18:00"}   # wtorek
+  - {weekday: 4, time: "18:00"}   # piątek
+
+# Stałe elementy doklejane na końcu opisów.
+footers:
+  youtube: |
+    TODO: linki, social media, disclaimer
+  facebook: ""
+  instagram: ""
+
+default_tags:
+  youtube: []
+default_hashtags:
+  instagram: []
+
+# Styl miniatur
+thumbnail:
+  font: assets/fonts/InterDisplay-Black.otf
+  text_color: "#FFFFFF"
+  stroke_color: "#000000"
+  accent_color: "#FFD400"   # pasek / podkreślenie
+  logo: null                # np. assets/logo.png
+  uppercase: true
+
+youtube:
+  category_id: "22"         # 22 = People & Blogs
+  made_for_kids: false
+
+meta:
+  graph_api_version: v23.0
+  facebook_page_id: "TODO"
+  instagram_user_id: "TODO"

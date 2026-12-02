@@ -1,0 +1,13 @@
+# duże pliki wideo i klatki — nie trzymamy w gicie
+media/
+*.mp4
+*.mov
+*.mkv
+*.part
+# podgląd generowany na żądanie
+videos/*/preview.html
+# dane dostępowe
+credentials*.yaml
+*.token.json
+.env
+__pycache__/
