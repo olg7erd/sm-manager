@@ -75,7 +75,7 @@ brands:
     #   SMM_WYTLUMACZ_GOOGLE_REFRESH_TOKEN  (ten sam klient OAuth: SMM_GOOGLE_CLIENT_ID/SECRET)
     #   SMM_WYTLUMACZ_META_PAGE_TOKEN
     youtube:
-      channel_id: TODO
+      channel_id: UCgQImEC_sd1IAyDUjpqI-wQ   # „wytlumacz-to” (@wytlumacz-to)
     meta:
       facebook_page_id: TODO
       instagram_user_id: TODO
