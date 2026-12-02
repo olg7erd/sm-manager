@@ -1,6 +1,6 @@
 slug: 2026-12-02-idealne-losowanie-mikolajek
 brand: wytlumacz
-status: draft
+status: scheduled
 working_title: Idealne losowanie Mikołajek
 notes: 'Paradoks losowania Mikołajek: przy 20 osobach ~63/100 losowań ktoś trafia na siebie; rozwiązanie:
   numerki w kółko'
@@ -82,4 +82,18 @@ story:
     y0: 1512
     x1: 820
     y1: 1652
-results: {}
+results:
+  youtube:
+    id: m_FzRY43y7M
+    url: https://youtu.be/m_FzRY43y7M
+    studio: https://studio.youtube.com/video/m_FzRY43y7M/edit
+    privacy: public
+    publish_at: null
+    thumbnail: ok
+  facebook:
+    id: '1179204024472544'
+    url: https://www.facebook.com/1548804891641045/videos/1179204024472544
+    scheduled_for: od razu
+  instagram:
+    id: '18122489410778781'
+    url: https://www.instagram.com/reel/DgdTgzcuke8/
