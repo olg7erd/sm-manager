@@ -33,6 +33,8 @@ drive:
   root_folder_id: 1xSCatjl8dGBQh9UbWOqVMRQtZuyMDFCn   # "ustna.ai / wytlumacz.to - publication"
 
 youtube:
+  # Klucze SMM_GOOGLE_* są wyłącznie dla kanału Ustna AI. wytlumacz.to — osobna konfiguracja później.
+  channel_id: UCei2sdI2VkHNPfQpCjUpK7Q   # "Ustna AI"
   category_id: "22"         # 22 = People & Blogs
   made_for_kids: false
 
