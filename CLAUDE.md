@@ -40,7 +40,8 @@ do innego kanału/strony niż w configu marki.
    - **Tekst na miniaturze tylko RAZ.** Filmy mają wypalone etykiety — tło biorę wyłącznie z kadru
      BEZ napisu (`frames` oznacza je „NAPIS”, `brand` odmawia takiego kadru). Miniatura „Nowy film”
      = tylko etykieta „Nowy film” + tytuł, bez pytania u góry.
-   - Logo: `assets/logo.png` (białe, przezroczyste tło); bez pliku rysuje się zastępczy napis.
+   - Logo: `brands.<marka>.style.logo` — domyślnie wersja „na ciemne tło” z `assets/logos/`
+     (są też: biały, czarny, kolor); bez pliku rysuje się zastępczy napis.
    `thumb`/`cover` to stary, uniwersalny generator 16:9 — tylko dla filmów poziomych.
 3a. Story (IG + FB, każdy film): `story <slug> --frame N --title "..."` → `videos/<slug>/story/story.jpg`
    („Nowy film” + tytuł w stylu marki, kadr bez napisu) i `story_guide.jpg` (to samo z zaznaczonym,

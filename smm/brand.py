@@ -232,6 +232,7 @@ def _paste_center(canvas: Image.Image, lab: Image.Image, cy: float | None = None
 def draw_logo(canvas: Image.Image, cy: int, logo_path: Path | None) -> None:
     if logo_path and logo_path.exists():
         lg = Image.open(logo_path).convert("RGBA")
+        lg = lg.crop(lg.getchannel("A").getbbox() or (0, 0, lg.width, lg.height))  # bez pustego marginesu
         lh = 78
         lg = lg.resize((round(lg.width * lh / lg.height), lh), Image.LANCZOS)
         canvas.alpha_composite(lg, ((W - lg.width) // 2, cy - lh // 2))

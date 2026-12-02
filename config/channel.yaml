@@ -66,7 +66,7 @@ brands:
       ink: "#2A241F"
       accent: "#A52F29"
       font: assets/fonts/PlayfairDisplay-Bold.ttf
-      logo: assets/logo.png
+      logo: assets/logos/ustna-ai-logo-na-ciemne-tlo.png   # warianty: assets/logos/
       logo_text: "ustna.ai"
 
   wytlumacz:
@@ -102,7 +102,7 @@ brands:
       tag_ink: "#0C1020"
       font: assets/fonts/Nunito-Black.ttf
       tracking: 0
-      logo: assets/logo-wytlumacz.png   # TODO: plik od użytkownika (białe, przezroczyste tło)
+      logo: assets/logos/wytlumacz-to-logo-na-ciemne-tlo.png   # warianty: assets/logos/
       logo_text: "wytłumacz.to"
       # Wypalone etykiety w filmach wykrywamy po żółtym wyróżnieniu (granat ramki myli się z nocnym tłem).
       # Test na przykładach: kadry z etykietą 0,005–0,010, bez etykiety 0–0,0002.
