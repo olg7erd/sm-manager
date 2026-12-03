@@ -1,6 +1,6 @@
 slug: 2026-12-03-przedwiosnie-szklane-domy
 brand: ustna
-status: draft
+status: approved
 working_title: 'Przedwiośnie: szklane domy na maturze'
 notes: 'Błąd w wypracowaniu: „Ojciec przywiózł Cezarego do Polski” — ojciec umarł w pociągu, szklane domy
   wymyślił'
@@ -73,4 +73,12 @@ story:
     y0: 1369
     x1: 820
     y1: 1509
-results: {}
+results:
+  youtube:
+    id: YMXDLotgtx8
+    url: https://youtu.be/YMXDLotgtx8
+    studio: https://studio.youtube.com/video/YMXDLotgtx8/edit
+    privacy: public
+    publish_at: null
+    thumbnail: ok
+    ai_label: potwierdzone przy zapisie

@@ -1,6 +1,6 @@
 slug: 2026-12-03-pulapka-taniego-paliwa
 brand: wytlumacz
-status: draft
+status: approved
 working_title: Pułapka taniego paliwa
 notes: '20 gr taniej, 15 km dalej: +8 zł, dojazd 12,60 zł → -4,60 zł'
 source:
@@ -73,4 +73,12 @@ story:
     y0: 1500
     x1: 820
     y1: 1640
-results: {}
+results:
+  youtube:
+    id: UuLTCCT3J8Q
+    url: https://youtu.be/UuLTCCT3J8Q
+    studio: https://studio.youtube.com/video/UuLTCCT3J8Q/edit
+    privacy: public
+    publish_at: null
+    thumbnail: ok
+    ai_label: potwierdzone przy zapisie
