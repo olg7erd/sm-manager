@@ -1,0 +1,75 @@
+slug: 2026-12-03-potop-w-40-sekund
+brand: ustna
+status: draft
+working_title: Potop w 40 sekund
+notes: 'Cały Potop w 40 sekund: Kmicic, Oleńka, Wołmontowicze, Babinicz, Jasna Góra'
+source:
+  url: gdrive:1CV1wGr0kxHLDPzUqTa_4RRQvx0z7pFXa
+  file: media/2026-12-03-potop-w-40-sekund/film-v1.mp4
+  info:
+    duration_s: 43.47
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 176.3
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 32.2
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 20.7
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: Cały Potop w 40 sekund
+    description: 'Cały „Potop” w 40 sekund – bez lania wody.
+
+
+      Kmicic dostaje narzeczoną w testamencie, jego kompani strzelają do portretów, Butrymowie ich zabijają,
+      a on w zemście pali Wołmontowicze. Potem przysięga wierność Radziwiłłowi, Oleńka nazywa go zdrajcą,
+      więc jako Babinicz bije Szwedów, wysadza kolubrynę pod Jasną Górą i ratuje życie królowi. Na koniec
+      list od króla, zbawca Wołmontowicz i ślub. Zapisz ściągę, zanim zaleje Cię Potop.
+
+
+      #potop #sienkiewicz #matura'
+    tags:
+    - potop
+    - sienkiewicz
+    - matura
+    - Kmicic
+    - Oleńka
+    - Babinicz
+    - lektury
+    - streszczenie
+    - ustna.ai
+  facebook:
+    enabled: true
+    title: Cały Potop w 40 sekund
+    description: 'Cały „Potop” w 40 sekund: od zdrajcy Kmicica do bohatera Babinicza, bez lania wody.
+
+
+      #potop #sienkiewicz #matura'
+  instagram:
+    enabled: true
+    caption: 'Cały „Potop” w 40 sekund, bez lania wody. 🌊
+
+
+      #potop #sienkiewicz #matura #lektury #kmicic #streszczenie #językpolski #ściąga'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Potop *w 40 sekund*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1414
+    x1: 820
+    y1: 1554
+results: {}

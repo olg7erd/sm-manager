@@ -1,0 +1,76 @@
+slug: 2026-12-03-matura-2025-kostka
+brand: wytlumacz
+status: draft
+working_title: 'Najtrudniejsze zadanie matury 2025: kostka'
+notes: 'Najtrudniejsze zadanie matury rozszerzonej 2025: 4 rzuty kostką, piątka dokładnie 2 razy, szansa
+  na choć jedną szóstkę = 9/25'
+source:
+  url: gdrive:1uu9NMf63c_3KtuEBdkYZ1dp1VnZJjyRt
+  file: media/2026-12-03-matura-2025-kostka/film-v1.mp4
+  info:
+    duration_s: 35.17
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 51.0
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 11.3
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 4.3
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: Najtrudniejsze zadanie matury 2025
+    description: 'Najtrudniejsze zadanie matury rozszerzonej z matematyki? Rzut kostką.
+
+
+      Rzucasz kostką cztery razy. Wiesz, że piątka wypadła dokładnie dwa razy. Jaka jest szansa, że wypadła
+      też choć jedna szóstka? Wielu maturzystów liczyło wszystkie możliwe wyniki – 1296 – i dostało zero
+      punktów. A piątki już są dwie i nie ma znaczenia, w których rzutach. W pozostałych dwóch piątka
+      wypaść nie może, więc zostaje tabelka 5 na 5. Szóstka jest w 9 polach: 9/25, czyli 36%. Zapisz schemat,
+      żeby nie wyrzucić trzech punktów do kosza.
+
+
+      #matura #matematyka #prawdopodobieństwo'
+    tags:
+    - matura 2025
+    - matura rozszerzona
+    - matematyka
+    - prawdopodobieństwo
+    - rzut kostką
+    - zadanie maturalne
+    - wytlumacz.to
+  facebook:
+    enabled: true
+    title: Najtrudniejsze zadanie matury 2025
+    description: 'Cztery rzuty kostką, piątka dokładnie dwa razy – szansa na choć jedną szóstkę to 9/25,
+      a nie wynik z liczenia 1296 przypadków.
+
+
+      #matura #matematyka #prawdopodobieństwo'
+  instagram:
+    enabled: true
+    caption: 'Najtrudniejsze zadanie matury 2025 – dasz radę? 🎲
+
+
+      #matura #matura2025 #matematyka #prawdopodobieństwo #maturarozszerzona #zadanie #ciekawostki #nauka'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Kostka *na maturze*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1494
+    x1: 820
+    y1: 1634
+results: {}
