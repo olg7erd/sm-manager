@@ -107,7 +107,13 @@ def cmd_frames(a):
     print(f"Stykówka: {v.media_dir / 'frames' / 'contact_sheet.jpg'}")
 
 
-def _frame(v: Video, idx: int, at: float | None) -> tuple[Path, float]:
+def _frame(v: Video, idx: int, at: float | None, image: str | None = None) -> tuple[Path, float]:
+    if image:  # przygotowana klatka (np. retusz drobnego napisu) — czas podaj w --at, jeśli znany
+        src = Path(image)
+        out = v.media_dir / "frames" / f"custom_{src.stem}.jpg"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, out)
+        return out, at if at is not None else 0.0
     if at is not None:
         out = v.media_dir / "frames" / f"at_{at:.2f}.jpg"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -151,7 +157,7 @@ def cmd_brand(a):
     v = Video(a.slug)
     style = v.config().get("style")
     brand.apply_style(style)
-    frame, t = _frame(v, a.frame, a.at)
+    frame, t = _frame(v, a.frame, a.at, a.image)
     if media.has_label(frame, **_detect(v)) and not a.force:
         raise SystemExit("Ten kadr ma już wypalony napis — miniatura miałaby tekst dwa razy. Wybierz inny kadr "
                          "(--frame/--at) albo --force, jeśli to pewne, że etykieta zostanie przykryta.")
@@ -175,7 +181,7 @@ def cmd_story(a):
     v = Video(a.slug)
     style = v.config().get("style")
     brand.apply_style(style)
-    frame, _ = _frame(v, a.frame, a.at)
+    frame, _ = _frame(v, a.frame, a.at, a.image)
     if media.has_label(frame, **_detect(v)) and not a.force:
         raise SystemExit("Ten kadr ma już wypalony napis — story miałoby tekst dwa razy. Wybierz inny kadr.")
     st = v.data.setdefault("story", {"enabled": True, "link_text": "Zobacz film", "link_to": "instagram",
@@ -387,12 +393,14 @@ def main():
     p.add_argument("--pos", default="top", choices=["top", "low"]); p.add_argument("--seed", type=int, default=7)
     p.add_argument("--focus", type=float, default=0.5); p.add_argument("--logo"); p.add_argument("--no-logo", action="store_true")
     p.add_argument("--force", action="store_true", help="pozwól na kadr z wypalonym napisem")
+    p.add_argument("--image", help="gotowa klatka tła 9:16 zamiast --frame (np. po retuszu napisu)")
     p.add_argument("--name", default="v1"); p.add_argument("--select", action="store_true"); p.set_defaults(fn=cmd_brand)
     p = sp.add_parser("story", help="grafika story 9:16 z miejscem na naklejkę z linkiem"); p.add_argument("slug")
     p.add_argument("--frame", type=int, default=0); p.add_argument("--at", type=float)
     p.add_argument("--title", help="tytuł na story; | = nowa linia, *słowo* = wyróżnienie")
     p.add_argument("--seed", type=int, default=7); p.add_argument("--focus", type=float, default=0.5)
     p.add_argument("--top", type=int, help="góra etykiety tytułu w px na 1920 (domyślnie 620)")
+    p.add_argument("--image", help="gotowa klatka tła 9:16 zamiast --frame")
     p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_story)
     p = sp.add_parser("story-ready", help="po publikacji rolki: link + story na Dysk"); p.add_argument("slug")
     p.set_defaults(fn=cmd_story_ready)

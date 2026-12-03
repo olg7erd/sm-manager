@@ -1,0 +1,76 @@
+slug: 2026-12-03-pulapka-taniego-paliwa
+brand: wytlumacz
+status: draft
+working_title: Pułapka taniego paliwa
+notes: '20 gr taniej, 15 km dalej: +8 zł, dojazd 12,60 zł → -4,60 zł'
+source:
+  url: gdrive:1xVS6vgEZgiqK6nUWuPlB3TM2RhjpO2Xd
+  file: media/2026-12-03-pulapka-taniego-paliwa/film-v2.mp4
+  info:
+    duration_s: 26.57
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 39.5
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 11.6
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 4.8
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: Pułapka taniego paliwa
+    description: 'Paliwo 20 groszy taniej, ale 15 kilometrów dalej to nie oszczędność, tylko 4,60 zł straty.
+
+
+      Tankujesz 40 litrów: 40 × 0,20 zł = 8 zł do przodu. Ale tam i z powrotem to 30 km – przy spalaniu
+      7 l/100 km to ponad 2 litry, czyli 12,60 zł przy cenie 6 zł za litr. Wychodzisz 4,60 zł na minusie
+      i jeszcze tracisz czas.
+
+
+      Taniej tankuj wtedy, gdy i tak tamtędy jedziesz. Zapisz i wyślij komuś, kto jeździ po tańsze paliwo!
+
+
+      #paliwo #oszczędzanie #matematyka'
+    tags:
+    - paliwo
+    - tanie paliwo
+    - oszczędzanie
+    - matematyka
+    - stacja benzynowa
+    - spalanie
+    - ceny paliwa
+    - wytłumacz.to
+  facebook:
+    enabled: true
+    title: Pułapka taniego paliwa
+    description: 'Paliwo 20 groszy taniej, ale 15 kilometrów dalej to nie oszczędność, tylko 4,60 zł straty.
+
+
+      #paliwo #oszczędzanie #matematyka'
+  instagram:
+    enabled: true
+    caption: 'Jedziesz 15 km dalej po paliwo tańsze o 20 groszy? Jesteś 4,60 zł na minusie. ⛽
+
+
+      #paliwo #oszczędzanie #matematyka #tankowanie #cenypaliwa #kierowca #finanseosobiste #ciekawostki'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Pułapka *taniego paliwa*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1500
+    x1: 820
+    y1: 1640
+results: {}
