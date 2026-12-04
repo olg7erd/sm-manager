@@ -1,0 +1,43 @@
+slug: 2026-12-04-paradoks-braessa
+brand: wytlumacz
+status: draft
+working_title: Paradoks Braessa
+notes: Paradoks Braessa; 2 wersje filmu (film-v1, film-v2) na ten sam temat
+source:
+  url: gdrive:10CF6sHbHdxZ0eoKjoRxbdHRdRdUoO12j
+  file: media/2026-12-04-paradoks-braessa/film-v1.mp4
+  info:
+    duration_s: 36.77
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 119.4
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 25.7
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v3.jpg
+thumbnail_frame_time_s: 27.6
+cover: thumbnails/v3.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      🤖 Film powstał z użyciem AI.'
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+results: {}
