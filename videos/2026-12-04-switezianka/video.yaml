@@ -1,0 +1,44 @@
+slug: 2026-12-04-switezianka
+brand: ustna
+status: draft
+working_title: 2026-12-04-switezianka
+notes: 'Świtezianka (Mickiewicz) — interaktywna ballada. Na Dysku 2 wersje: film-v2 (46 s, ID 1miegJNYcyZ7O-Y1pBUxyGtz9KAjHxWJ7)
+  i film-v5 (38 s, ID 1h9ng6TTqJyTVFA7Or6sfdCAltXT8JbEX), folder ustna.ai — do ustalenia, która publikujemy.'
+source:
+  url: gdrive:1miegJNYcyZ7O-Y1pBUxyGtz9KAjHxWJ7
+  file: media/2026-12-04-switezianka/film-v2.mp4
+  info:
+    duration_s: 46.53
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 83.7
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 14.1
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: null
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      🤖 Film powstał z użyciem AI.'
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+results: {}
