@@ -1,0 +1,43 @@
+slug: 2026-12-04-zbrodnia-i-kara
+brand: ustna
+status: draft
+working_title: 2026-12-04-zbrodnia-i-kara
+notes: Zbrodnia i kara — film-v2.mp4 z ustna.ai/wrzuc_tutaj
+source:
+  url: gdrive:1TRXzuc7ZakLOPakiOXVnPhlM81UInoDK
+  file: media/2026-12-04-zbrodnia-i-kara/source.mp4
+  info:
+    duration_s: 37.87
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 91.5
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 19.1
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 6.5
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      🤖 Film powstał z użyciem AI.'
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+results: {}
