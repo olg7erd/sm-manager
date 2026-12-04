@@ -5,11 +5,13 @@
   python -m smm.cli thumb <slug> --frame N --text "..." [--name v1] [--position left|right|bottom] [--highlight SŁOWO] [--select]
   python -m smm.cli cover <slug> --frame N --text "..."
   python -m smm.cli brand <slug> --template hook|new|combo --frame N --hook "Chcesz być|+*bogaty?*" [--title ...] [--select]
+  python -m smm.cli story <slug> --frame N --title "..."        # grafika story (IG+FB) z miejscem na link
   python -m smm.cli preview <slug>
   python -m smm.cli schedule <slug> --at "2026-12-10 18:00"   # termin TYLKO od użytkownika
   python -m smm.cli approve <slug> --hash <hash z podglądu>     # TYLKO po akceptacji użytkownika
   python -m smm.cli publish <slug> [--platform youtube] [--dry-run]
   python -m smm.cli verify <slug>                              # po wysyłce: jakość i etykieta AI na YouTube
+  python -m smm.cli story-ready <slug>                         # po publikacji rolki: link + story na Dysk
   python -m smm.cli drive init|tree|inbox --brand ustna|wytlumacz
   python -m smm.cli drive file <file_id> --slug <slug> --type film|miniatura|stories
   python -m smm.cli drive push <slug>                          # miniatury → Dysk
@@ -85,6 +87,8 @@ def cmd_new(a):
             "facebook": {"enabled": True, "title": "", "description": fb_desc},
             "instagram": {"enabled": True, "caption": ("\n\n" + hashtags).rstrip(), "share_to_feed": True},
         },
+        "story": {"enabled": True, "image": None, "title": None, "link_text": "Zobacz film",
+                  "link_to": "instagram", "share_to": ["instagram", "facebook"]},
         "results": {},
     }
     v.save()
@@ -103,7 +107,13 @@ def cmd_frames(a):
     print(f"Stykówka: {v.media_dir / 'frames' / 'contact_sheet.jpg'}")
 
 
-def _frame(v: Video, idx: int, at: float | None) -> tuple[Path, float]:
+def _frame(v: Video, idx: int, at: float | None, image: str | None = None) -> tuple[Path, float]:
+    if image:  # przygotowana klatka (np. retusz drobnego napisu) — czas podaj w --at, jeśli znany
+        src = Path(image)
+        out = v.media_dir / "frames" / f"custom_{src.stem}.jpg"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, out)
+        return out, at if at is not None else 0.0
     if at is not None:
         out = v.media_dir / "frames" / f"at_{at:.2f}.jpg"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -147,7 +157,7 @@ def cmd_brand(a):
     v = Video(a.slug)
     style = v.config().get("style")
     brand.apply_style(style)
-    frame, t = _frame(v, a.frame, a.at)
+    frame, t = _frame(v, a.frame, a.at, a.image)
     if media.has_label(frame, **_detect(v)) and not a.force:
         raise SystemExit("Ten kadr ma już wypalony napis — miniatura miałaby tekst dwa razy. Wybierz inny kadr "
                          "(--frame/--at) albo --force, jeśli to pewne, że etykieta zostanie przykryta.")
@@ -165,6 +175,59 @@ def cmd_brand(a):
         v.data["thumbnail_frame_time_s"] = t
         v.save()
     print(dest)
+
+
+def cmd_story(a):
+    v = Video(a.slug)
+    style = v.config().get("style")
+    brand.apply_style(style)
+    frame, _ = _frame(v, a.frame, a.at, a.image)
+    if media.has_label(frame, **_detect(v)) and not a.force:
+        raise SystemExit("Ten kadr ma już wypalony napis — story miałoby tekst dwa razy. Wybierz inny kadr.")
+    st = v.data.setdefault("story", {"enabled": True, "link_text": "Zobacz film", "link_to": "instagram",
+                                     "share_to": ["instagram", "facebook"]})
+    title = a.title or st.get("title")
+    if not title:
+        raise SystemExit("Podaj --title (tytuł na story, składnia jak w miniaturach)")
+    dest, guide = v.dir / "story" / "story.jpg", v.dir / "story" / "story_guide.jpg"
+    logo = ROOT / (style.get("logo") or "assets/logo.png")
+    zone = brand.render_story(frame, dest, guide, title=title, seed=a.seed, logo=logo, focus_x=a.focus,
+                              title_top=a.top)
+    st.update({"enabled": True, "image": str(dest.relative_to(v.dir)), "title": title, "sticker_box": zone})
+    v.save()
+    print(dest)
+    print(guide, "(podgląd z miejscem na naklejkę — nie publikować)")
+
+
+def cmd_story_ready(a):
+    """Po publikacji rolki: link do rolki + grafika story na Dysk (stories/). Naklejkę dokłada użytkownik."""
+    from . import gdrive
+    v = Video(a.slug)
+    st = v.data.get("story") or {}
+    if not st.get("enabled"):
+        raise SystemExit("Story wyłączone dla tego filmu.")
+    if not v.is_approved():
+        raise SystemExit("ODMOWA: story nie jest zatwierdzone w aktualnej wersji (zmiana po akceptacji).")
+    target = st.get("link_to", "instagram")
+    link = (v.data.get("results", {}).get(target) or {}).get("url")
+    if not link:
+        raise SystemExit(f"Brak linku do filmu na {target} — rolka jeszcze nie opublikowana?")
+    img, guide = v.dir / st["image"], v.dir / "story" / "story_guide.jpg"
+    gdrive.use(v.brand)
+    dirs = gdrive.ensure_video_folders(a.slug)
+    up = gdrive.upload(img, dirs["stories"], f"{a.slug}_story.jpg", "image/jpeg")
+    if guide.exists():
+        gdrive.upload(guide, dirs["stories"], f"{a.slug}_story_PODGLAD-miejsce-na-link.jpg", "image/jpeg")
+    v.data.setdefault("results", {})["story"] = {
+        "prepared_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "link": link, "drive_file_id": up.get("id"), "posted": False}
+    v.save()
+    b = st.get("sticker_box") or {}
+    print(f"Link do filmu: {link}")
+    print(f"Grafika: {img}  (Dysk: {gdrive.video_folder_name(a.slug)}/stories/)")
+    print(f"Naklejka „{st.get('link_text', 'Zobacz film')}”: wycentrowana pod tytułem "
+          f"(x {b.get('x0')}–{b.get('x1')}, y {b.get('y0')}–{b.get('y1')} na 1080×1920)")
+    print("Udostępnij na: " + " + ".join(st.get("share_to", ["instagram", "facebook"])))
 
 
 def cmd_select(a):
@@ -251,6 +314,8 @@ def cmd_verify(a):
 
 def cmd_drive(a):
     from . import gdrive
+    if a.action == "push" and a.file_id and not a.slug:  # `drive push <slug>` jak w dokumentacji
+        a.slug, a.file_id = a.file_id, None
     b = Video(a.slug).brand if a.slug else a.brand
     if not b:
         raise SystemExit("Podaj markę: --brand " + "|".join(brands()))
@@ -285,6 +350,9 @@ def cmd_drive(a):
         for t in sorted(v.dir.glob("thumbnails/*.jpg")):
             gdrive.upload(t, dirs["miniatura"], f"{a.slug}_{t.name}", "image/jpeg")
             print(f"↑ miniatury/{a.slug}_{t.name}")
+        for t in sorted(v.dir.glob("story/*.jpg")):
+            gdrive.upload(t, dirs["stories"], f"{a.slug}_{t.name}", "image/jpeg")
+            print(f"↑ stories/{a.slug}_{t.name}")
 
 
 def cmd_status(a):
@@ -293,6 +361,9 @@ def cmd_status(a):
         res = v.data.get("results", {})
         plat = ", ".join(f"{p}{'✓' if res.get(p, {}).get('id') else ('⏳' if res.get(p, {}).get('pending') else '')}"
                          for p in v.enabled_platforms())
+        if (v.data.get("story") or {}).get("enabled"):
+            sr = res.get("story") or {}
+            plat += ", story" + ("✓" if sr.get("posted") else ("⏳" if sr else ""))
         print(f"{v.data.get('brand', '?'):10s} {v.slug:40s} {v.data.get('status'):10s} {appr:24s} {v.data.get('publish_at') or 'termin: —':25s}  [{plat}]")
 
 
@@ -322,7 +393,17 @@ def main():
     p.add_argument("--pos", default="top", choices=["top", "low"]); p.add_argument("--seed", type=int, default=7)
     p.add_argument("--focus", type=float, default=0.5); p.add_argument("--logo"); p.add_argument("--no-logo", action="store_true")
     p.add_argument("--force", action="store_true", help="pozwól na kadr z wypalonym napisem")
+    p.add_argument("--image", help="gotowa klatka tła 9:16 zamiast --frame (np. po retuszu napisu)")
     p.add_argument("--name", default="v1"); p.add_argument("--select", action="store_true"); p.set_defaults(fn=cmd_brand)
+    p = sp.add_parser("story", help="grafika story 9:16 z miejscem na naklejkę z linkiem"); p.add_argument("slug")
+    p.add_argument("--frame", type=int, default=0); p.add_argument("--at", type=float)
+    p.add_argument("--title", help="tytuł na story; | = nowa linia, *słowo* = wyróżnienie")
+    p.add_argument("--seed", type=int, default=7); p.add_argument("--focus", type=float, default=0.5)
+    p.add_argument("--top", type=int, help="góra etykiety tytułu w px na 1920 (domyślnie 620)")
+    p.add_argument("--image", help="gotowa klatka tła 9:16 zamiast --frame")
+    p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_story)
+    p = sp.add_parser("story-ready", help="po publikacji rolki: link + story na Dysk"); p.add_argument("slug")
+    p.set_defaults(fn=cmd_story_ready)
     p = sp.add_parser("select"); p.add_argument("slug"); p.add_argument("name"); p.set_defaults(fn=cmd_select)
     p = sp.add_parser("preview"); p.add_argument("slug"); p.set_defaults(fn=cmd_preview)
     p = sp.add_parser("approve"); p.add_argument("slug"); p.add_argument("--hash", required=True); p.set_defaults(fn=cmd_approve)

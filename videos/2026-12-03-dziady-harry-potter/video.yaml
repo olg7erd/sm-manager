@@ -1,0 +1,79 @@
+slug: 2026-12-03-dziady-harry-potter
+brand: ustna
+status: draft
+working_title: Dziady i Harry Potter
+notes: Dziady cz. III (sen Senatora) i lustro Ain Eingarp z Harry'ego Pottera - sny i wizje ujawniają
+  pragnienia
+source:
+  url: gdrive:1mizibWybHoxUslAmClwJRbZJ-6Ekmq2R
+  file: media/2026-12-03-dziady-harry-potter/film-v1.mp4
+  info:
+    duration_s: 47.22
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 120.5
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 20.2
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 34.75
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: Harry Potter pomoże Ci na maturze z Dziadów
+    description: 'Oglądałeś Harry''ego Pottera? Wykorzystaj to na maturze z „Dziadów”.
+
+
+      Pytanie: jakie prawdy o człowieku ujawniają jego sny albo widzenia? Pamiętasz lustro Ain Eingarp
+      – czytane od końca „pragnienia”? Harry widzi w nim zmarłych rodziców. Senator w III części „Dziadów”
+      śni, że dostaje pismo od cara: sto tysięcy rubli, order i tytuł księcia – ale car marszczy brwi
+      i Senator spada z łóżka. Harry pragnie rodziny, Senator łaski cara i najbardziej boi się ją stracić.
+      Zarówno sny, jak i magiczne wizje ujawniają najgłębsze pragnienia człowieka. Zapisz ściągę, zanim
+      komisja zamieni Cię w żabę.
+
+
+      #dziady #harrypotter #matura'
+    tags:
+    - dziady
+    - harry potter
+    - matura ustna
+    - Mickiewicz
+    - sen Senatora
+    - Ain Eingarp
+    - lektury
+    - matura polski
+    - ustna.ai
+  facebook:
+    enabled: true
+    title: Dziady i Harry Potter
+    description: 'Lustro Ain Eingarp i sen Senatora z „Dziadów” pokazują to samo: najgłębsze pragnienia
+      człowieka.
+
+
+      #dziady #harrypotter #matura'
+  instagram:
+    enabled: true
+    caption: 'Harry Potter pomoże Ci na maturze z „Dziadów”. 🪞
+
+
+      #dziady #harrypotter #matura #maturaustna #mickiewicz #lektury #językpolski #ściąga'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Dziady *i Harry Potter*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1410
+    x1: 820
+    y1: 1550
+results: {}

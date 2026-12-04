@@ -121,8 +121,19 @@ def publish(v: Video, dry_run: bool = False) -> dict:
         t = requests.post(THUMB_URL, params={"videoId": vid}, headers={**auth, "Content-Type": "image/jpeg"},
                           data=v.thumbnail.read_bytes(), timeout=120)
         result["thumbnail"] = "ok" if t.ok else f"błąd {t.status_code}: {t.text[:300]}"
-    if v.ai_generated() and not video["status"].get("containsSyntheticMedia"):
-        result["warning_ai"] = "YouTube nie potwierdził oznaczenia AI — ustaw je ręcznie w Studio."
+    if v.ai_generated() and video["status"].get("containsSyntheticMedia"):
+        result["ai_label"] = "potwierdzone przy zapisie"
+    elif v.ai_generated():
+        # przy wysyłce YouTube potrafi pominąć to pole → ustawiamy je osobnym zapisem statusu
+        st = requests.get(f"{API}/videos", params={"part": "status", "id": vid}, headers=auth,
+                          timeout=30).json()["items"][0]["status"]
+        st["containsSyntheticMedia"] = True
+        u = requests.put(f"{API}/videos", params={"part": "status"}, json={"id": vid, "status": st},
+                         headers={**auth, "Content-Type": "application/json"}, timeout=60)
+        if u.ok and u.json().get("status", {}).get("containsSyntheticMedia"):
+            result["ai_label"] = "potwierdzone przy zapisie"
+        else:
+            result["warning_ai"] = "YouTube nie potwierdził oznaczenia AI — ustaw je ręcznie w Studio."
     if body["status"].get("publishAt") and not video["status"].get("publishAt"):
         result["warning"] = ("YouTube nie przyjął publishAt — prawdopodobnie projekt API nie przeszedł audytu "
                              "i film jest zablokowany jako prywatny.")
@@ -149,7 +160,9 @@ def verify(v: Video) -> dict:
         "uploaded": f"{vs.get('widthPixels', '?')}×{vs.get('heightPixels', '?')}",
         "source": f"{src.get('width', '?')}×{src.get('height', '?')}",
         "definition": (it.get("contentDetails") or {}).get("definition"),  # hd / sd
-        "ai_label": it["status"].get("containsSyntheticMedia"),
+        # API nie zwraca tego pola przy odczycie → pokazujemy potwierdzenie z chwili zapisu
+        "ai_label": it["status"].get("containsSyntheticMedia",
+                                     (v.data.get("results", {}).get("youtube") or {}).get("ai_label")),
         "privacy": it["status"].get("privacyStatus"),
     }
     if vs.get("widthPixels") and src.get("width") and \

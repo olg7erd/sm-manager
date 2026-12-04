@@ -1,0 +1,105 @@
+slug: 2026-12-02-idealne-losowanie-mikolajek
+brand: wytlumacz
+status: scheduled
+working_title: Idealne losowanie Mikołajek
+notes: 'Paradoks losowania Mikołajek: przy 20 osobach ~63/100 losowań ktoś trafia na siebie; rozwiązanie:
+  numerki w kółko'
+source:
+  url: gdrive:1sshMwthUBhR0Ns_cAGSklJTT88KHDtLt
+  file: media/2026-12-02-idealne-losowanie-mikolajek/film-v1.mp4
+  info:
+    duration_s: 39.07
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 68.1
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 13.7
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v3.jpg
+thumbnail_frame_time_s: 4.75
+cover: thumbnails/v3.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: Idealne losowanie Mikołajek
+    description: 'Mikołajki bez wadliwego losowania są możliwe.
+
+
+      Przy 20 osobach średnio w 63 losowaniach na 100 ktoś wyciąga kartkę z własnym imieniem – i zabawa
+      zaczyna się od nowa. Wystarczy prosty trik: każdy losuje unikalny numerek i zapisuje go na kartce
+      ze swoim imieniem. Potem jedynka daje prezent dwójce, dwójka trójce i tak dalej, a ostatni – jedynce.
+      Nikt nie trafi na siebie, a każdy dostanie prezent. 🎁
+
+
+      Zapisz i wyślij temu, kto organizuje Mikołajki!
+
+
+      #mikołajki #święta #matematyka'
+    tags:
+    - mikołajki
+    - święta
+    - matematyka
+    - losowanie mikołajek
+    - prawdopodobieństwo
+    - Boże Narodzenie
+    - prezenty
+    - wytłumacz.to
+  facebook:
+    enabled: true
+    title: Idealne losowanie Mikołajek
+    description: 'Mikołajki bez wadliwego losowania są możliwe.
+
+
+      #mikołajki #święta #matematyka'
+  instagram:
+    enabled: true
+    caption: 'Mikołajki bez wadliwego losowania są możliwe. 🎅
+
+
+      Przy 20 osobach w 63 losowaniach na 100 ktoś wyciąga samego siebie. Trik z numerkami sprawia, że
+      nikt nie trafi na siebie, a każdy dostanie prezent. 🎁
+
+
+      Zapisz i wyślij temu, kto organizuje Mikołajki!
+
+
+      #mikołajki #święta #matematyka #prawdopodobieństwo #bożenarodzenie #prezenty #losowanie #ciekawostki'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Idealne losowanie|*Mikołajek*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1512
+    x1: 820
+    y1: 1652
+results:
+  youtube:
+    id: m_FzRY43y7M
+    url: https://youtu.be/m_FzRY43y7M
+    studio: https://studio.youtube.com/video/m_FzRY43y7M/edit
+    privacy: public
+    publish_at: null
+    thumbnail: ok
+    ai_label: potwierdzone przy zapisie (ustawione ponownie po wysyłce)
+  facebook:
+    id: '1179204024472544'
+    url: https://www.facebook.com/1548804891641045/videos/1179204024472544
+    scheduled_for: od razu
+  instagram:
+    id: '18122489410778781'
+    url: https://www.instagram.com/reel/DgdTgzcuke8/
+  story:
+    prepared_at: '2026-12-02T19:32:56+00:00'
+    link: https://www.instagram.com/reel/DgdTgzcuke8/
+    drive_file_id: 1YOEmqQ8NFViClnpHDEX__PoqZWRh1eHP
+    posted: false

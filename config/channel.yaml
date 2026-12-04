@@ -9,11 +9,11 @@ timezone: Europe/Warsaw
 
 # Wszystkie filmy obu marek są generowane przez AI → oznaczamy je na platformach:
 #   YouTube: status.containsSyntheticMedia, Instagram: is_ai_generated,
-#   Facebook: API nie ma takiego pola → dopisek w opisie (ai_disclosure.facebook).
+#   Facebook: API stron nie ma takiego ustawienia. Decyzja użytkownika (2026-12-02): BEZ dopisku w opisie.
 # Pojedynczy film może to nadpisać w video.yaml (ai_generated: false) — tylko na polecenie użytkownika.
 ai_generated: true
 ai_disclosure:
-  facebook: "🤖 Film powstał z użyciem AI."
+  facebook: ""   # celowo puste — żadnych dopisków o AI w opisach
 
 # Kontrola jakości pliku przed wysyłką (ostrzeżenia w podglądzie).
 quality:
@@ -50,7 +50,7 @@ brands:
       facebook_page_id: "1418566151329381"        # strona "Ustna.ai"
       instagram_user_id: "17841415875921708"      # IG @ustnaai
     drive:
-      root_folder_id: 1xSCatjl8dGBQh9UbWOqVMRQtZuyMDFCn   # "ustna.ai / wytlumacz.to - publication"
+      root_folder_id: 19UBcS_qLL1OKNIbsWMACVv5JGB-lcy-b   # „ustna.ai” na Dysku konta Ustna AI (wcześniej: „ustna.ai / wytlumacz.to - publication”, 1xSCatjl8dGBQh9UbWOqVMRQtZuyMDFCn)
     footers:
       youtube: |
         TODO: linki, social media, disclaimer
@@ -66,7 +66,7 @@ brands:
       ink: "#2A241F"
       accent: "#A52F29"
       font: assets/fonts/PlayfairDisplay-Bold.ttf
-      logo: assets/logo.png
+      logo: assets/logos/ustna-ai-logo-na-ciemne-tlo.png   # warianty: assets/logos/
       logo_text: "ustna.ai"
 
   wytlumacz:
@@ -102,7 +102,7 @@ brands:
       tag_ink: "#0C1020"
       font: assets/fonts/Nunito-Black.ttf
       tracking: 0
-      logo: assets/logo-wytlumacz.png   # TODO: plik od użytkownika (białe, przezroczyste tło)
+      logo: assets/logos/wytlumacz-to-logo-na-ciemne-tlo.png   # warianty: assets/logos/
       logo_text: "wytłumacz.to"
       # Wypalone etykiety w filmach wykrywamy po żółtym wyróżnieniu (granat ramki myli się z nocnym tłem).
       # Test na przykładach: kadry z etykietą 0,005–0,010, bez etykiety 0–0,0002.

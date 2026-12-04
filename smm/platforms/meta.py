@@ -5,7 +5,7 @@ pages_manage_posts, pages_read_engagement, instagram_basic, instagram_content_pu
 Przed wysyłką sprawdzamy, że token należy do strony i konta IG z configu marki.
 
 Oznaczenie AI: Instagram — parametr is_ai_generated (etykieta „Informacje o AI”);
-Facebook — API strony nie ma takiego pola, więc dopisek w opisie (wymusza walidacja w store.py).
+Facebook — API strony nie ma takiego pola; decyzja użytkownika: bez dopisku w opisie.
 
 Facebook: natywne planowanie (published=false + scheduled_publish_time).
 Instagram: API NIE ma planowania — publikujemy dokładnie o czasie (zadanie zaplanowane).
@@ -89,6 +89,23 @@ def publish_facebook(v: Video, dry_run: bool = False) -> dict:
 
 
 # --- Instagram ---------------------------------------------------------------
+def _cover_url(v: Video, base: str, m: dict, token: str) -> str | None:
+    """API IG przyjmuje okładkę tylko jako publiczny URL → wgrywamy ją jako NIEPUBLIKOWANE zdjęcie
+    strony (niewidoczne dla odbiorców) i podajemy jego adres z CDN. Błąd → None (zostaje thumb_offset)."""
+    try:
+        with open(v.cover, "rb") as f:
+            ph = _check(requests.post(f"{base}/{m['facebook_page_id']}/photos",
+                                      data={"published": "false", "temporary": "true", "access_token": token},
+                                      files={"source": (v.cover.name, f, "image/jpeg")}, timeout=120))
+        info = _check(requests.get(f"{base}/{ph['id']}", params={"fields": "images", "access_token": token},
+                                   timeout=30))
+        imgs = sorted(info.get("images", []), key=lambda i: i.get("width", 0), reverse=True)
+        return imgs[0]["source"] if imgs else None
+    except SystemExit as e:
+        print(f"  Instagram: nie udało się przygotować okładki ({e}) — użyję kadru z filmu")
+        return None
+
+
 def publish_instagram(v: Video, dry_run: bool = False, now: bool = False) -> dict:
     m, base = _cfg(v)
     ig = v.data["platforms"]["instagram"]
@@ -103,20 +120,34 @@ def publish_instagram(v: Video, dry_run: bool = False, now: bool = False) -> dic
     elif v.data.get("thumbnail_frame_time_s") is not None:
         params["thumb_offset"] = str(int(v.data["thumbnail_frame_time_s"] * 1000))
     if dry_run:
-        return {"dry_run": True, "request": params}
+        return {"dry_run": True, "request": params,
+                "cover": str(v.cover) if v.cover and not ig.get("cover_url") else None}
     if not now and pa and (pa - t_now).total_seconds() > 300:
         return {"pending": True, "due": pa.isoformat(),
                 "note": "Instagram nie wspiera planowania przez API — opublikuj o czasie (zadanie zaplanowane)."}
 
     check_account(v, instagram=True)
     token = _token(v)
-    c = _check(requests.post(f"{base}/{m['instagram_user_id']}/media", data={**params, "access_token": token}, timeout=60))
-    cid = c["id"]
+    if not ig.get("cover_url") and v.cover and v.cover.exists():
+        url = _cover_url(v, base, m, token)
+        if url:
+            params.pop("thumb_offset", None)
+            params["cover_url"] = url
     size = os.path.getsize(v.video_file)
-    with open(v.video_file, "rb") as f:
-        _check(requests.post(f"https://rupload.facebook.com/ig-api-upload/{m['graph_api_version']}/{cid}",
-                             headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
-                             data=f, timeout=3600))
+    for attempt in range(1, 5):  # rupload losowo zwraca ProcessingFailedError → nowy kontener i ponowna próba
+        c = _check(requests.post(f"{base}/{m['instagram_user_id']}/media", data={**params, "access_token": token},
+                                 timeout=60))
+        cid = c["id"]
+        with open(v.video_file, "rb") as f:
+            up = requests.post(f"https://rupload.facebook.com/ig-api-upload/{m['graph_api_version']}/{cid}",
+                               headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)},
+                               data=f, timeout=3600)
+        if up.ok and up.json().get("success"):
+            break
+        print(f"  Instagram: wysyłka pliku nieudana (próba {attempt}): {up.text[:200]}")
+        time.sleep(10 * attempt)
+    else:
+        raise SystemExit("Instagram: wysyłka pliku nie powiodła się po 4 próbach")
     for _ in range(120):  # do ~10 min przetwarzania
         st = _check(requests.get(f"{base}/{cid}", params={"fields": "status_code,status", "access_token": token}, timeout=30))
         if st.get("status_code") == "FINISHED":

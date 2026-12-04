@@ -1,0 +1,84 @@
+slug: 2026-12-03-przedwiosnie-szklane-domy
+brand: ustna
+status: approved
+working_title: 'Przedwiośnie: szklane domy na maturze'
+notes: 'Błąd w wypracowaniu: „Ojciec przywiózł Cezarego do Polski” — ojciec umarł w pociągu, szklane domy
+  wymyślił'
+source:
+  url: gdrive:1QNAMR8YZmr7bXEyboWe3bUmbP5uzzysR
+  file: media/2026-12-03-przedwiosnie-szklane-domy/film-v3.mp4
+  info:
+    duration_s: 34.73
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 91.9
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 20.9
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 4.6
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: 'Przedwiośnie: błąd, który grzebie Twoje punkty'
+    description: 'Napiszesz na maturze, że ojciec przywiózł Cezarego do Polski, a komisja zamówi szklaną
+      trumnę na Twoje punkty.
+
+
+      W „Przedwiośniu” Seweryn Baryka nie dojeżdża do Polski – umiera w pociągu, a Cezary przyjeżdża sam.
+      Szklane domy? Ojciec je wymyślił, żeby zachęcić syna do przyjazdu. Ty na maturze nie wymyślaj –
+      zapisz tę ściągę, zanim komisja odeśle Cię do Baku.
+
+
+      #przedwiośnie #żeromski #matura'
+    tags:
+    - przedwiośnie
+    - żeromski
+    - matura
+    - szklane domy
+    - Cezary Baryka
+    - lektury
+    - matura polski
+    - ustna.ai
+  facebook:
+    enabled: true
+    title: Przedwiośnie na maturze
+    description: 'Napiszesz na maturze, że ojciec przywiózł Cezarego do Polski, a komisja zamówi szklaną
+      trumnę na Twoje punkty.
+
+
+      #przedwiośnie #żeromski #matura'
+  instagram:
+    enabled: true
+    caption: 'Napiszesz na maturze, że ojciec przywiózł Cezarego do Polski? ⚰️
+
+
+      #przedwiośnie #żeromski #matura #lektury #szklanedomy #językpolski #literatura #ściąga'
+    share_to_feed: true
+story:
+  enabled: true
+  image: story/story.jpg
+  title: Przedwiośnie *na maturze*
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+  sticker_box:
+    x0: 260
+    y0: 1369
+    x1: 820
+    y1: 1509
+results:
+  youtube:
+    id: YMXDLotgtx8
+    url: https://youtu.be/YMXDLotgtx8
+    studio: https://studio.youtube.com/video/YMXDLotgtx8/edit
+    privacy: public
+    publish_at: null
+    thumbnail: ok
+    ai_label: potwierdzone przy zapisie

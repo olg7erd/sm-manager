@@ -94,6 +94,11 @@ class Video:
         c = self.data.get("cover")
         return (self.dir / c) if c else None
 
+    @property
+    def story_image(self) -> Path | None:
+        st = self.data.get("story") or {}
+        return (self.dir / st["image"]) if st.get("enabled") and st.get("image") else None
+
     def publish_at(self) -> datetime | None:
         v = self.data.get("publish_at")
         if not v:
@@ -116,9 +121,10 @@ class Video:
             "ai_generated": self.data.get("ai_generated"),
             "platforms": self.data.get("platforms"),
             "source": self.data.get("source", {}).get("url") or "",
+            "story": {k: v for k, v in (self.data.get("story") or {}).items() if k != "sticker_box"},
         }
         h.update(json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str).encode())
-        for f in (self.thumbnail, self.cover, self.video_file):
+        for f in (self.thumbnail, self.cover, self.story_image, self.video_file):
             if f and f.exists():
                 h.update(f.name.encode())
                 with open(f, "rb") as fh:
@@ -212,6 +218,12 @@ class Video:
             if c.count("#") > 30: err("Instagram: więcej niż 30 hashtagów")
             if not self.cover or not self.cover.exists():
                 warn("Instagram: brak okładki 9:16 (zostanie użyta klatka z filmu)")
+        st = self.data.get("story") or {}
+        if st.get("enabled"):
+            if not self.story_image or not self.story_image.exists():
+                err("Story: brak grafiki (polecenie story)")
+            if not p.get(st.get("link_to", "instagram"), {}).get("enabled"):
+                err(f"Story: link prowadzi do {st.get('link_to', 'instagram')}, a ta platforma jest wyłączona")
         return out
 
 
