@@ -1,7 +1,7 @@
 slug: 2026-12-04-wokulski-powstanie
 brand: ustna
 status: draft
-working_title: 2026-12-04-wokulski-powstanie
+working_title: Wokulski w powstaniu, ale w którym?
 notes: 'Wokulski na maturze: powstanie styczniowe'
 source:
   url: gdrive:1l7wSNvff7lCaGb91jE_YVPYMKopcdPMw
@@ -23,7 +23,7 @@ cover: thumbnails/v1.jpg
 platforms:
   youtube:
     enabled: true
-    title: ''
+    title: Wokulski w powstaniu, ale w którym?
     description: '
 
 
@@ -43,7 +43,7 @@ platforms:
 story:
   enabled: true
   image: story/story.jpg
-  title: Wokulski *na maturze*
+  title: Wokulski w powstaniu,|ale *w którym?*
   link_text: Zobacz film
   link_to: instagram
   share_to:
@@ -51,7 +51,7 @@ story:
   - facebook
   sticker_box:
     x0: 260
-    y0: 1410
+    y0: 1489
     x1: 820
-    y1: 1550
+    y1: 1629
 results: {}
