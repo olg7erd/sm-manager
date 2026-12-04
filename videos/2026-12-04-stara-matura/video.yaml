@@ -1,0 +1,43 @@
+slug: 2026-12-04-stara-matura
+brand: wytlumacz
+status: draft
+working_title: 2026-12-04-stara-matura
+notes: Film o starej maturze (plik stara-matura-B-pytanie.mp4 z _wrzuc-tutaj)
+source:
+  url: gdrive:1DrgU_QepB9NrDNH7QF6XWSq5Lj2SqKMO
+  file: media/2026-12-04-stara-matura/source.mp4
+  info:
+    duration_s: 35.93
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 51.7
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 11.3
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v4.jpg
+thumbnail_frame_time_s: null
+cover: thumbnails/v4.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      🤖 Film powstał z użyciem AI.'
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+results: {}
