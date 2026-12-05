@@ -1,0 +1,52 @@
+slug: 2026-12-05-papier-ksiezyc
+brand: wytlumacz
+status: draft
+working_title: 2026-12-05-papier-ksiezyc
+notes: 'Papier do Księżyca — wersje różnią się wstępem (hak1, hak3…); folder Dysku: rakieta i papier'
+source:
+  url: gdrive:1kIYJGz0gqa3pH8pqsSnpBWY4tFAQdqtm
+  file: media/2026-12-05-papier-ksiezyc/source.mp4
+  info:
+    duration_s: 33.95
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 48.6
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 11.2
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 20.47
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      '
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+story:
+  enabled: true
+  image: null
+  title: null
+  link_text: Zobacz film
+  link_to: instagram
+  share_to:
+  - instagram
+  - facebook
+results: {}
