@@ -1,0 +1,44 @@
+slug: 2026-12-06-makbet-voldemort
+brand: ustna
+status: draft
+working_title: 2026-12-06-makbet-voldemort
+notes: 'Makbet to Voldemort; 5 wersji z różnymi hookami w folderze Dysku ''ustna.ai/makbet to voldemort'';
+  tytuł miniatury: VOLDEMORT TO MAKBET?!'
+source:
+  url: gdrive:1Ill3I461s9y4mqvoikLIGlRyzSMmj60m
+  file: media/2026-12-06-makbet-voldemort/film-v1.mp4
+  info:
+    duration_s: 35.27
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 52.5
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 11.6
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: 31.44
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      🤖 Film powstał z użyciem AI.'
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+results: {}
