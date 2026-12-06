@@ -1,0 +1,44 @@
+slug: 2026-12-06-dwa-filmy
+brand: ustna
+status: draft
+working_title: 2026-12-06-dwa-filmy
+notes: '2 filmy = 52 konteksty; 5 wersji z hookami H1–H5 w folderze Dysku ''ustna.ai/dwa filmy''; miniatura
+  uniwersalna: 2 FILMY = 52 KONTEKSTY?'
+source:
+  url: gdrive:1nmGIK9wOokn3oIDdBgrokHoq6d-q3lbe
+  file: media/2026-12-06-dwa-filmy/U_dwa_filmy_H1.mp4
+  info:
+    duration_s: 43.85
+    width: 1080
+    height: 1920
+    vertical: true
+    size_mb: 70.8
+    codec: h264
+    fps: 60.0
+    bitrate_mbps: 12.6
+    pix_fmt: yuvj420p
+publish_at: null
+thumbnail: thumbnails/v1.jpg
+thumbnail_frame_time_s: null
+cover: thumbnails/v1.jpg
+platforms:
+  youtube:
+    enabled: true
+    title: ''
+    description: '
+
+
+      TODO: linki, social media, disclaimer'
+    tags: []
+  facebook:
+    enabled: true
+    title: ''
+    description: '
+
+
+      🤖 Film powstał z użyciem AI.'
+  instagram:
+    enabled: true
+    caption: ''
+    share_to_feed: true
+results: {}

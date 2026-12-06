@@ -56,7 +56,9 @@ def apply_style(style) -> None:
 
 
 def _seg_len(f: ImageFont.FreeTypeFont, s: str) -> float:
-    return f.getlength(s) + TRACKING * f.size * len(s)
+    n_eq = s.count("=")  # „=” rysowane własnymi belkami (_draw_equals): 0,82 rozmiaru fontu
+    rest = s.replace("=", "")
+    return f.getlength(rest) + 0.82 * f.size * n_eq + TRACKING * f.size * len(s)
 
 
 # --- tekst --------------------------------------------------------------------
@@ -120,6 +122,17 @@ def _torn_polygon(w: int, h: int, rnd: random.Random, amp: float, tear: float) -
     return pts
 
 
+def _draw_equals(d: ImageDraw.ImageDraw, x: float, y_base: float, fs: ImageFont.FreeTypeFont, fill) -> float:
+    """Grube „=” o grubości kresek liter; zwraca szerokość, o jaką przesunąć kursor."""
+    size = fs.size
+    w, bar, gap = 0.62 * size, 0.13 * size, 0.13 * size
+    mid = y_base - 0.30 * size  # wysokość środka małych liter
+    pad = 0.10 * size
+    for top in (mid - gap / 2 - bar, mid + gap / 2):
+        d.rounded_rectangle((x + pad, top, x + pad + w, top + bar), radius=bar * 0.25, fill=fill)
+    return w + 2 * pad + TRACKING * size
+
+
 def _draw_text(img: Image.Image, lines: list[dict], ms, x0: float, y0: float, box_w: float, base: float,
                ink, accent) -> None:
     d = ImageDraw.Draw(img)
@@ -131,6 +144,9 @@ def _draw_text(img: Image.Image, lines: list[dict], ms, x0: float, y0: float, bo
         y_base = y + asc * SS
         for s_, red in line["segs"]:
             for ch_ in s_:
+                if ch_ == "=":  # glif „=” w szeryfowym foncie jest cienki — rysujemy grube belki
+                    x += _draw_equals(d, x, y_base, fs, accent if red else ink)
+                    continue
                 d.text((x, y_base), ch_, font=fs, fill=accent if red else ink, anchor="ls")
                 x += fs.getlength(ch_) + TRACKING * fs.size
         y += (asc + desc + gap) * SS
@@ -196,6 +212,9 @@ def label(lines: list[dict], base: float, *, min_w: int = 0, max_w: int = 900, p
         y_base = y + asc * SS
         for s, red in line["segs"]:
             for ch_ in s:
+                if ch_ == "=":
+                    x += _draw_equals(d, x, y_base, fs, RED if red else INK)
+                    continue
                 d.text((x, y_base), ch_, font=fs, fill=RED if red else INK, anchor="ls")
                 x += fs.getlength(ch_) + TRACKING * fs.size
         y += (asc + desc + gap) * SS
